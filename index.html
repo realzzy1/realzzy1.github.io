@@ -146,6 +146,7 @@ layout: null
 <main>
 <section class="hero" id="home" aria-labelledby="name">
  <div class="art"><img class="microbe" alt="虾青素细胞工厂概念图，一株橙红色的大肠杆菌" src="cell.webp?v={{ build }}" fetchpriority="high" width="1672" height="941">
+ <button class="motion-switch" type="button" hidden aria-label="暂停动效"></button>
  <button class="specimen" type="button" data-key="cell" aria-haspopup="dialog">
  <svg class="leader" viewBox="0 0 130 94" aria-hidden="true"><circle cx="7" cy="7" r="6.3" fill="none" stroke="white"/><circle cx="7" cy="7" r="2.6" fill="white"/><path d="m12 12 73 73h44" stroke="#373737" stroke-width="1" fill="none" opacity=".7"/></svg>
  <span><em>Escherichia coli</em><small data-en="Astaxanthin cell factory">虾青素细胞工厂</small></span><b class="plus"><svg><use href="#plus"/></svg></b>
@@ -335,5 +336,6 @@ layout: null
  </div>
 </dialog>
 <script src="main.js?v={{ build }}"></script>
+<script src="motion.js?v={{ build }}" defer></script>
 </body>
 </html>
