@@ -63,6 +63,8 @@ const chart=[
 const menu=one('#menu'),nav=one('#nav'),detail=one('#detail'),langBtn=one('#language');
 const localizable=all('[data-en]').map(el=>[el,el.innerHTML]);
 const labels=[
+ [one('.prev'),'上一张','Previous image'],[one('.forward'),'下一张','Next image'],
+ [one('.dismiss'),'关闭','Close'],[one('.magnify'),'放大','Zoom in'],
  [nav,'主导航','Main navigation'],[menu,'菜单','Menu'],[one('#copy-mail'),'复制邮箱','Copy email address'],
  [one('.close'),'关闭','Close'],[one('.switches'),'切换实验比较指标','Compare measurements'],
  [one('.cover.protein'),'蛋白质结构示意','Protein structure illustration'],
@@ -91,10 +93,11 @@ function translate(target){
  document.title=say('张志宇 Zhiyu Zhang · 合成生物学与代谢工程','Zhiyu Zhang · Synthetic Biology & Metabolic Engineering');
  langBtn.setAttribute('aria-label',say('Switch to English','切换为中文'));
  one('.microbe').alt=say('虾青素细胞工厂概念图，一株橙红色的大肠杆菌','Conceptual illustration of an orange-red E. coli cell');
+ all('[data-alt-en]').forEach(e=>{e.dataset.altZh=e.dataset.altZh||e.alt;e.alt=say(e.dataset.altZh,e.dataset.altEn)});
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf','zhiyu-zhang-en.pdf');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226r3','zhiyu-zhang-en.pdf?v=261226r3');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';
@@ -131,10 +134,11 @@ window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFr
 window.addEventListener('resize',()=>{if(innerWidth>805)setMenu(false);updateNav()});
 langBtn.onclick=()=>{
  const anchor=anchors.find(([el])=>el.getAttribute('aria-current'));
- const top=anchor[1].getBoundingClientRect().top;
+ const pin=all('section,details,.record,article,.moment,footer').filter(x=>{const r=x.getBoundingClientRect();return r.height>0&&r.top<innerHeight*.35&&r.bottom>innerHeight*.35}).at(-1)||anchor[1];
+ const top=pin.getBoundingClientRect().top;
  const en=lang==='zh';translate(en?'en':'zh');
  try{localStorage.setItem('zz-language',lang)}catch{}
- if(scrollY>10)window.scrollBy({top:anchor[1].getBoundingClientRect().top-top,behavior:'instant'});
+ if(scrollY>10)window.scrollBy({top:pin.getBoundingClientRect().top-top,behavior:'instant'});
 };
 all('[data-metric]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.metric)));
 all('[data-key]').forEach(b=>b.onclick=()=>story(b.dataset.key));
@@ -154,6 +158,71 @@ one('#copy-mail').onclick=async()=>{
  msg.textContent=copied?say('邮箱已复制','Email copied'):say('邮箱已选中，请复制','Email selected. Copy to use it.');
  clearTimeout(copyTimer);copyTimer=setTimeout(()=>msg.textContent='',3200);
 };
+const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer);
+const leaf=one('img',mount),fail=one('.load-error',mount);
+let group=[],page=0,zoomed=false,swipe=null;
+function zoom(enable){
+  zoomed=enable;
+  mag.setAttribute('aria-pressed',String(enable));
+  mag.setAttribute('aria-label',enable?say('还原','Fit to screen'):say('放大','Zoom in'));
+  mount.classList.toggle('enlarged',enable);
+  if(enable){
+    const wide=leaf.naturalWidth/leaf.naturalHeight>mount.clientWidth/mount.clientHeight;
+    const fit=wide?mount.clientWidth:mount.clientHeight*leaf.naturalWidth/leaf.naturalHeight;
+    leaf.style.width=Math.ceil(Math.max(1.6*fit,Math.min(leaf.naturalWidth,fit*2.6)))+'px'
+  }else leaf.style.removeProperty('width');
+  mount.scrollTo(Math.max(0,(mount.scrollWidth-mount.clientWidth)/2),Math.max(0,(mount.scrollHeight-mount.clientHeight)/2))
+}
+function showImage(idx){
+  page=(idx+group.length)%group.length;
+  const item=group[page],certificate=item.dataset.set==='awards';
+  const title=one('b',item).textContent;
+  const line=certificate?[one('.year',item).textContent,one('small',item)?.textContent].filter(Boolean).join(' · '):one('.under span',item).textContent;
+  one('#image-title').textContent=title;
+  one('#image-note').textContent=line;
+  one('.count',viewer).textContent=(certificate?say('证书','Certificates'):say('生活相册','Photo album'))+'　'+String(page+1).padStart(2,'0')+' / '+String(group.length).padStart(2,'0');
+  leaf.alt=certificate?title+' · '+line:one('img',item).alt;
+  mag.disabled=true;fail.hidden=true;leaf.hidden=false;
+  zoom(false);
+  leaf.onload=()=>{mag.disabled=false};
+  leaf.onerror=()=>{fail.textContent=say('暂时无法加载这张图片。','This image could not be loaded.');fail.hidden=false;leaf.hidden=true};
+  leaf.src=item.getAttribute('href');
+}
+function openViewer(item){
+  group=all('[data-set]').filter(el=>el.dataset.set===item.dataset.set);
+  showImage(group.indexOf(item));
+  viewer.showModal();
+  one('.dismiss',viewer).focus({preventScroll:true});
+}
+if(typeof viewer.showModal==='function'){
+  all('[data-set],.folio').forEach(el=>el.addEventListener('click',e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    openViewer(el.classList.contains('folio')?one('[data-set="awards"]'):el)
+  }));
+}
+one('.prev',viewer).onclick=()=>showImage(page-1);
+one('.forward',viewer).onclick=()=>showImage(page+1);
+one('.dismiss',viewer).onclick=()=>viewer.close();
+mag.onclick=()=>zoom(!zoomed);
+leaf.onclick=()=>{if(!mag.disabled)zoom(!zoomed)};
+viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===mount&&!zoomed)viewer.close()});
+viewer.addEventListener('close',()=>{zoom(false);swipe=null;leaf.removeAttribute('src')});
+viewer.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showImage(page+(e.key==='ArrowLeft'?-1:1))}
+});
+mount.addEventListener('touchstart',e=>{
+ const t=e.touches[0];swipe=e.touches.length===1&&!zoomed?{x:t.clientX,y:t.clientY}:null
+},{passive:true});
+mount.addEventListener('touchend',e=>{
+ if(!swipe)return;
+ const t=e.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;
+ if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(dy))showImage(page+(dx<0?1:-1));
+ swipe=null
+},{passive:true});
+mount.addEventListener('touchcancel',()=>{swipe=null});
+window.addEventListener('resize',()=>{if(viewer.open&&zoomed)zoom(false)});
+
 let saved='zh';
 try{if(localStorage.getItem('zz-language')==='en')saved='en'}catch{}
 translate(saved);
