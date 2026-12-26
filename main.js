@@ -24,7 +24,7 @@ const chart=[
 const menu=one('#menu'),nav=one('#nav'),detail=one('#detail');
 const localizable=all('[data-en]').map(el=>[el,el.innerHTML]);
 const labels=[
- [one('.prev'),'上一张','Previous image'],[one('.forward'),'下一张','Next image'],
+ [one('.share-close'),'关闭','Close'],[one('.prev'),'上一张','Previous image'],[one('.forward'),'下一张','Next image'],
  [one('.dismiss'),'关闭','Close'],[one('.magnify'),'放大','Zoom in'],
  [nav,'主导航','Main navigation'],[menu,'菜单','Menu'],[one('#copy-mail'),'复制邮箱','Copy email address'],
  [one('.close'),'关闭','Close'],[one('.switches'),'切换实验比较指标','Compare measurements'],
@@ -56,10 +56,10 @@ function translate(target){
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226v3','zhiyu-zhang-en.pdf?v=261226v3');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226v31','zhiyu-zhang-en.pdf?v=261226v31');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
- one('.email span').textContent='';
+ one('.email span').textContent='';one('.share-status').textContent='';
  draw(current);updateNav();
 }
 function story(key){
@@ -70,8 +70,8 @@ function story(key){
  all('h2,p,strong,span',area).forEach((e,i)=>e.textContent=body[i]);
  const next=one('.next',area);
  next.textContent=say('查看研究工作','Explore the research');
- next.onclick=()=>{detail.close();location.hash='research';one('#research').scrollIntoView({block:'start'})};
- if(!detail.open)detail.showModal();
+ next.onclick=()=>{closeStory();location.hash='research';one('#research').scrollIntoView({block:'start'})};
+ if(!detail.open){if(detail.showModal)detail.showModal();else detail.setAttribute('open','')}
  detail.scrollTop=0;one('.close').focus({preventScroll:true});
 }
 const anchors=all('nav a').filter(a=>a.hash!=='#contact').map(a=>[a,one(a.hash)]);
@@ -102,9 +102,10 @@ function changeLanguage(next){
  if(next===lang)return;
  const offset=one('#mast').getBoundingClientRect().bottom;
  const header=all('section,footer').find(x=>Math.abs(x.getBoundingClientRect().top-offset)<8);
- const pin=header||all('section,footer,.note-text,.topic,details,.record,.register li,.moment,.life-intro,p,summary,.data-view').filter(el=>{
+ const nearby=all('section,footer,.note-text,.topic,details,.record,.register li,.moment,.life-intro,p,summary,.data-view').filter(el=>{
   const r=el.getBoundingClientRect();return r.width&&r.top<=offset+80&&r.bottom>=offset+80;
- }).at(-1)||anchors.find(([el])=>el.getAttribute('aria-current'))?.[1]||one('#home');
+ });
+ const pin=header||nearby[nearby.length-1]||anchors.find(([el])=>el.getAttribute('aria-current'))?.[1]||one('#home');
  const top=pin.getBoundingClientRect().top;
  const begin=scrollY<10;
  translate(next);
@@ -130,8 +131,10 @@ function openTopic(topic,force){
  if(opening){
    const top=topic.getBoundingClientRect().top;
    if(innerWidth<=805||top<head||top>innerHeight*.55){
-     const dest=scrollY+top-head-16;
-     if(top<head||Math.abs(top-old)>90)window.scrollTo({top:dest,behavior:'instant'});
+     const remaining=one('.topics').getBoundingClientRect().bottom-head-one('.illustrations').getBoundingClientRect().height-22;
+     const dest=scrollY+(innerWidth<=805?top-head-16:Math.min(top-head-16,remaining));
+     if(force&&innerWidth>805&&top>=head&&topic.getBoundingClientRect().bottom<=innerHeight)return;
+     if(top<head||innerWidth<=805&&Math.abs(top-old)>90)window.scrollTo({top:dest,behavior:'instant'});
      else window.scrollTo({top:dest,behavior:reduceMotion.matches?'instant':'smooth'})
    }
  }
@@ -153,27 +156,44 @@ all('[data-set="awards"]').forEach(el=>{
  el.addEventListener('blur',()=>preview(null));
  el.addEventListener('pointerleave',()=>preview(null))
 });
-const shareButton=one('.share'),message=one('.share-status');
+const shareButton=one('.share'),card=one('#share-pane'),permalink=one('.permalink'),systemShare=one('.send-card');
+const publicURL=location.protocol==='https:'?location.origin+'/':'https://realzzy1.github.io/';
+const message=one('.copied',card);
+permalink.href=publicURL;
+permalink.textContent=publicURL.replace('https://','').replace(/\/$/,'');
 shareButton.hidden=false;
-let shareTimer;
-shareButton.onclick=async()=>{
- const url=location.protocol==='https:'?location.origin+'/':'https://realzzy1.github.io/';
+systemShare.hidden=typeof navigator.share!=='function';
+function closeCard(){
+ if(card.close)card.close();else card.removeAttribute('open');
+ shareButton.focus({preventScroll:true})
+}
+shareButton.onclick=()=>{
+ message.textContent='';
+ if(card.showModal)card.showModal();else card.setAttribute('open','');
+ one('.share-close').focus({preventScroll:true})
+};
+one('.share-close').onclick=closeCard;
+card.addEventListener('click',e=>{if(e.target===card)closeCard()});
+one('.copy-url').onclick=async()=>{
  try{
-   if(navigator.share){await navigator.share({title:document.title,url});return}
-   await navigator.clipboard.writeText(url);message.textContent=say('主页链接已复制','Profile link copied');
- }catch(ex){
-   if(ex.name==='AbortError')return;
-   message.textContent=url;
-   const range=document.createRange();range.selectNodeContents(message);
-   getSelection().removeAllRanges();getSelection().addRange(range)
+  await navigator.clipboard.writeText(publicURL);
+  message.textContent=say('主页链接已复制','Profile link copied')
+ }catch{
+  const sel=getSelection(),range=document.createRange();range.selectNodeContents(permalink);sel.removeAllRanges();sel.addRange(range);
+  try{if(document.execCommand('copy')){message.textContent=say('主页链接已复制','Profile link copied');return}}catch{}
+  message.textContent=say('链接已选中，可手动复制。','Link selected. Copy it to share.')
  }
- clearTimeout(shareTimer);shareTimer=setTimeout(()=>message.textContent='',5200)
+};
+systemShare.onclick=async()=>{
+ try{await navigator.share({title:document.title,url:publicURL})}
+ catch(e){if(e.name!=='AbortError')message.textContent=say('可复制链接或保存名片。','Copy the link or save the card.')}
 };
 
 all('[data-metric]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.metric)));
 all('[data-key]').forEach(b=>b.onclick=()=>story(b.dataset.key));
-one('.close').onclick=()=>detail.close();
-detail.addEventListener('click',e=>{if(e.target===detail)detail.close()});
+function closeStory(){if(detail.close)detail.close();else detail.removeAttribute('open')}
+one('.close').onclick=closeStory;
+detail.addEventListener('click',e=>{if(e.target===detail)closeStory()});
 one('#copy-mail').onclick=async()=>{
  const mail=one('.email a').textContent, msg=one('.email span');
  let copied=false;
@@ -195,7 +215,7 @@ function orderAlbum(){
   else job.before(dinner);
 }
 orderAlbum();
-smallLayout.addEventListener('change',orderAlbum);
+if(smallLayout.addEventListener)smallLayout.addEventListener('change',orderAlbum);else smallLayout.addListener(orderAlbum);
 const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer),film=one('.film');
 const leaf=one('img',mount),fail=one('.load-error',mount);
 let group=[],page=0,zoomed=false,swipe=null,returnTo=null,ignoreUntil=0;
@@ -208,7 +228,7 @@ function zoom(enable){
     const fit=Math.min(mount.clientWidth,mount.clientHeight*leaf.naturalWidth/leaf.naturalHeight);
     leaf.style.width=Math.ceil(Math.max(1.55*fit,Math.min(leaf.naturalWidth,fit*2.5)))+'px'
   }else leaf.style.removeProperty('width');
-  mount.scrollTo(Math.max(0,(mount.scrollWidth-mount.clientWidth)/2),Math.max(0,(mount.scrollHeight-mount.clientHeight)/2))
+  mount.scrollLeft=Math.max(0,(mount.scrollWidth-mount.clientWidth)/2);mount.scrollTop=Math.max(0,(mount.scrollHeight-mount.clientHeight)/2)
 }
 function photoHash(item){
  return '#'+(item.dataset.set==='awards'?'recognition':'life')+'/'+item.dataset.slug
@@ -235,7 +255,7 @@ function showImage(idx,record=true){
 function openViewer(item,remember=true,source=item){
  returnTo=source;
  group=all('[data-set]').filter(el=>el.dataset.set===item.dataset.set);
- film.replaceChildren();
+ film.textContent="";
  group.forEach((el,i)=>{
    const btn=document.createElement('button'),pic=new Image();
    pic.src=el.getAttribute('href');pic.alt='';pic.decoding='async';
@@ -282,7 +302,7 @@ viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===mount&&!zoo
 viewer.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 viewer.addEventListener('close',()=>{
  zoom(false);swipe=null;leaf.removeAttribute('src');
- film.replaceChildren();if(returnTo)returnTo.focus({preventScroll:true});
+ film.textContent="";if(returnTo)returnTo.focus({preventScroll:true});
  returnTo=null;updateNav();
 });
 viewer.addEventListener('keydown',e=>{
