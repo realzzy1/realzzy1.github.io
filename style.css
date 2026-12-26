@@ -918,8 +918,10 @@ nav a:hover,.plain:hover,.record a:hover{color:#bb3513}
 .motion-switch::after{position:relative;width:4px;height:12px;border-inline:2.5px solid currentColor}
 .motion-switch[data-state=paused]::after{width:0;height:0;border:6.5px solid transparent;border-left:10px solid currentColor;border-right:none;transform:translateX(1px)}
 @media(hover:hover){.motion-switch:hover{color:#c33a17}.motion-switch:hover::before{background:#fff;border-color:#c33a1788}}
+.plates .tank>span{background-position-y:81%}
+@media(min-aspect-ratio:2/1){.plates .tank>span{background-position-y:88%}}
 @media(max-width:805px){
   .art .motion-switch{left:3.5%;right:auto;bottom:4%}
-  .topic .tank>span{background-position:99.7% 83%}
+  .topic .tank>span{background-position:99.7% 92%}
 }
 @media(print){.motion-switch,.cell-motion,.cover canvas{display:none!important}.art.in-motion .microbe{opacity:1}}

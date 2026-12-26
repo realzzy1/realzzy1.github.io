@@ -191,6 +191,343 @@ function makeSpecimen(image) {
   };
 }
 
+// The tank is the right third of the original illustration. Only composite
+// inside the glass. All coordinates here are in that 512px-wide crop.
+function makeLiquid(surface) {
+  const url = getComputedStyle(surface).backgroundImage?.match(/^url\(["']?([^"']+)["']?\)$/);
+  if (!url) return null;
+  const src = new Image();
+  src.src = url[1];
+  let render;
+  return (ctx,t,intensity,bottom)=>{
+    if (!src.complete) return;
+    if (src.naturalWidth!==1536 || src.naturalHeight!==1024) throw Error('Unexpected plate dimensions');
+    if (!render) render=liquidScene(src);
+    render(ctx,t,intensity,bottom);
+  };
+}
+function liquidScene(src) {
+  const {sin,cos,sqrt,abs,floor,PI}=Math;
+  const TAU=PI*2, W=512, Y=656, H=1024-Y, axis=277;
+  const sat=x=>x>1?1:x<0?0:x;
+  const smooth=x=>{x=sat(x);return x*x*(3-2*x)};
+  const make=(width,height)=>{
+    const layer=document.createElement('canvas');
+    layer.width=width;layer.height=height;
+    return layer.getContext('2d');
+  };
+  const work=make(W,H);
+  work.drawImage(src,1024,Y,W,H,0,0,W,H);
+  const photo=work.getImageData(0,0,W,H).data;
+  const film=work.createImageData(W,H), dst=film.data;
+  const at=(x,y)=>((y-Y)*W+x)*4;
+  const ramp=(n,fn)=>Float32Array.from({length:n},(_,j)=>fn(j));
+
+  // Unroll the photographed foam to a straight, seamless strip. Reproject it
+  // onto the front arc instead of shifting the entire photograph sideways.
+  const edge=[[110,746],[135,751],[171,756],[202,755],[222,756],[248,761],
+    [271,765],[307,767],[339,767],[368,765],[407,760],[446,753],[477,749],[511,739]];
+  function trace(x){
+    for(let i=1;i<edge.length;i++){
+      const [a,b]=edge[i-1], [c,d]=edge[i];
+      if (x<=c) return b+(d-b)*(x-a)/(c-a);
+    }
+    return 739;
+  }
+  function tile(width,height,x0,y0,arc=false) {
+    const strip=new Uint8ClampedArray(width*height*4);
+    for(let i=0;i<width;i++){
+      const x=x0+i, f=smooth((i-width+29)/28);
+      const start=Math.round(y0+(arc?trace(x):0));
+      const prev=Math.round(y0+(arc?trace(x-width):0));
+      for(let j=0;j<height;j++){
+        const a=at(x,start+j), b=at(x-width,prev+j);
+        for(let k=0;k<3;k++){
+          const value=photo[a+k];
+          strip[(j*width+i)*4+k]=f?value+(photo[b+k]-value)*f:value;
+        }
+      }
+    }
+    return strip;
+  }
+  const foam=tile(326,56,145,-9,true);
+  const wet=tile(108,49,349,702);
+  // Filter specular light in the depth direction to avoid aliasing at the
+  // shallow viewing angle. The light field wraps around the moving surface.
+  const lightMap=ramp(108*49,index=>{
+    let sum=0;
+    for(let i=-3;i<=3;i++){
+      const k=(index+108*49+i)%(108*49);
+      sum+=wet[4*k+1]*(4-abs(i))/16;
+    }
+    return sum-61;
+  });
+  const arc=ramp(W,x=>277*Math.asin((x-axis)/281));
+  const lip=ramp(W,x=>765-.00056*(x-286)*(x-286));
+  const back=ramp(W,x=>700+.00046*(x-276)*(x-276));
+  const glass=ramp(W,x=>smooth((x-10)/20)*smooth((511-x)/10)*
+      (x<90?smooth((71-x)/3):smooth((x-107)/3)));
+  const rod=ramp(W,x=>smooth((35-abs(x-axis))/6));
+  const reach=ramp(W,x=>sqrt(1-((x-axis)/281)**2));
+  const front=new Float32Array(W);
+  // Column lighting preserves the red glass and the fixed shaft, without
+  // duplicating the old stationary bubbles under the new moving ones.
+  const base=new Float32Array(W*3);
+  for(let x=0;x<W;x++){
+    const rows=[];
+    for(let y=803;y<894;y+=2) rows.push(at(x,y));
+    rows.sort((a,b)=>(photo[a]+photo[a+1]*2)-(photo[b]+photo[b+1]*2));
+    for(let k=0;k<3;k++){
+      for(let n=9;n<31;n++)base[x*3+k]+=photo[rows[n]+k]/22;
+    }
+  }
+  const bulk=base.slice();
+  for(let x=10;x<W-10;x++){
+    if(x<112||x>463||rod[x]>.01) continue;
+    for(let k=0;k<3;k++){
+      let sum=0;
+      for(let i=-9;i<=9;i++)sum+=base[(x+i)*3+k];
+      bulk[x*3+k]=base[x*3+k]*.36+sum*(.64/19);
+    }
+  }
+  // A periodic illumination field carried by the return flow under the surface.
+  let seed=3917;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const field=new Float32Array(512*256);
+  for(const spacing of [64,32,16,8,4]){
+    const nx=512/spacing, ny=256/spacing;
+    const noise=ramp(nx*ny,()=>rand()-.5);
+    for(let y=0;y<256;y++){
+      const b=floor(y/spacing), v=smooth(y/spacing-b);
+      for(let x=0;x<512;x++){
+        const a=floor(x/spacing),u=smooth(x/spacing-a);
+        const left=b*nx, right=(b+1)%ny*nx, n=(a+1)%nx;
+        const p=noise[left+a]*(1-u)+noise[left+n]*u;
+        const q=noise[right+a]*(1-u)+noise[right+n]*u;
+        field[y*512+x]+=(p+(q-p)*v)*sqrt(spacing/64);
+      }
+    }
+  }
+  const ca=new Float32Array(320), sa=ca.slice(), drop=ca.slice();
+  const cross=new Float32Array(H), swirl=cross.slice();
+  function fluid(t,bottom) {
+    const travel=83*t+5*sin(1.54*t);
+    // Project a rotating disk. Faster flow near the shaft, a shallow vortex
+    // and travelling waves on the periphery disturb the reflected light.
+    for(let j=0;j<320;j++){
+      const r=j/280;
+      const wake=sin(j*.051-t*4.3);
+      const a=t*.44+(1-r)*.84+.13*sin(t*1.7-j*.019)+.024*wake;
+      ca[j]=cos(a);sa[j]=sin(a);
+      drop[j]=14/(1+7*r*r)-2.1+.82*wake;
+    }
+    for(let j=0;j<H;j++){
+      cross[j]=11*sin(j*.057-t*2.9)+6*cos(j*.109-t*2.3);
+      swirl[j]=19*sin(j*.034-t*1.8)+6*sin(j*.09+t*2.15);
+    }
+    for(let x=10;x<511;x++){
+      const wall=glass[x];
+      if(!wall) continue;
+      const dx=x-axis, span=reach[x], s=arc[x], shaft=rod[x];
+      const wave=4.2*sin(s*.029-t*3.22)+2.2*sin(s*.056-t*4.48+.64*sin(1.72*t))+
+        1.0*sin(.103*s-7.4*t)+.62*cos(.162*s-8.7*t);
+      const crest=lip[x]+wave*(.36+.64*span)+1.8*sin(s*.016+t*2.3);
+      const rear=back[x]+span*(3.3*sin(s*.037+3.6*t)+1.6*sin(s*.079+t*5.2));
+      const height=crest-rear;
+      front[x]=crest;
+      const flow=s-travel;
+      const fu=flow+5.7*sin(flow*.04+1.8*t)+1.8*cos(.089*s-6.1*t);
+      const f=fu-326*floor(fu/326),fx=floor(f),fa=f-fx;
+      const grow=1+.105*sin(flow*.043+t*.67)+.066*cos(.085*flow-.6*t);
+      const foamH=(.85+.17*span)*grow;
+      const shaftY=750+.21*wave-.008*(dx*dx);
+      const drift=8.5*sin(x*.029-t*2.54)+4*sin(x*.065-t*5.44)+2*sin(x*.124-t*9.1);
+      const curl=13*sin(x*.021-1.94*t)+11*cos(x*.033+2.07*t);
+      const skew=span*(1-shaft*.94);
+      const start=Math.max(Y,Math.floor(rear-19));
+      const lighting=.985+.085*sin(.035*dx-1.4*t)+.08*cos(.074*dx-3.2*t);
+      const col=x*3;
+      for(let y=start;y<bottom;y++) {
+        const j=y-Y, p=at(x,y), d=y-crest;
+        let red,green,blue,alpha=wall;
+        if (d<-1) {
+          // The back half of the disk passes behind the metal drive shaft.
+          const amount=smooth((y-rear+19)/33)*(1-shaft*smooth((shaftY-y)/7));
+          if(amount===0) {dst[p+3]=0;continue;}
+          alpha*=amount;
+          const z0=span*280*(2*(y-rear)/height-1);
+          const rr0=Math.min(319,floor(sqrt(dx*dx+z0*z0)));
+          const z=z0-drop[rr0]*6.8;
+          const r=Math.min(319,floor(sqrt(dx*dx+z*z)));
+          const u=dx*ca[r]-z*sa[r]+cross[j]*.44;
+          const v=dx*sa[r]+z*ca[r];
+          const ripples=field[((y*2+drift)&255)*512+((x+travel*.74+cross[j])&511)];
+          const ty=Math.min(47.9,Math.max(0,24+v*.054+drift*.47+4.2*ripples));
+          const tx=u-108*floor(u/108);
+          const k=floor(ty)*108+floor(tx),l=floor(tx)<107?k+1:k-107;
+          const a=tx-floor(tx),b=ty-floor(ty);
+          const sky=lightMap[k]*(1-a)+lightMap[l]*a;
+          const shine=sky+(lightMap[k+108]*(1-a)+lightMap[l+108]*a-sky)*b;
+          const broad=sin(dx*.028+z*.027-t*2.7+ripples);
+          const flicker=sin(.072*u+.055*v+drift*.27)+.65*cos(.052*v+3.8*t);
+          const light=shine*.69+11*broad+12*flicker+27*ripples+9*sat(z*.008);
+          const spec=Math.max(0,(light-31)*1.9);
+          red=132+light*1.53+spec;
+          green=39+light*.85+spec*.92;
+          blue=20+light*.69+spec*.87;
+          // Preserve the stationary condensation and warm reflections on glass.
+          const frost=.34+.41*sat((photo[p+2]-89)/77)+.16*(1-span);
+          red+=(photo[p]-red)*frost;
+          green+=(photo[p+1]-green)*frost;
+          blue+=(photo[p+2]-blue)*frost;
+        } else {
+          const row=(y+drift+curl*.56+t*27)&255;
+          const row2=(y+curl-t*17+swirl[j]*.24)&255;
+          const plumes=field[row*512+((x-travel*1.24+cross[j])&511)]
+                   +field[row2*512+((x+54*t+swirl[j])&511)]*.65;
+          const shine=skew*(plumes*27+Math.max(0,plumes-.38)*32
+            +6*sin(.064*y+.041*x-4.1*t));
+          const shallow=sat(1-(d-22)/30);
+          const light=shine*(1+.4*shallow)-shallow*10;
+          red=bulk[col]+light;
+          green=bulk[col+1]+light*.58;
+          blue=bulk[col+2]+light*.21;
+        }
+        const fy=d/foamH+9;
+        if(fy>1 && fy<51){
+          const v=floor(fy),w=fy-v;
+          const k=(v*326+fx)*4, l=fx<325?k+4:k-1300;
+          const opacity=smooth((fy-1)/7)*smooth((51-fy)/12);
+          const a=(1-fa)*(1-w)*lighting, b=fa*(1-w)*lighting;
+          const c=(1-fa)*w*lighting, e=fa*w*lighting;
+          const fr=foam[k]*a+foam[l]*b+foam[k+1304]*c+foam[l+1304]*e;
+          const fg=foam[k+1]*a+foam[l+1]*b+foam[k+1305]*c+foam[l+1305]*e;
+          const fb=foam[k+2]*a+foam[l+2]*b+foam[k+1306]*c+foam[l+1306]*e;
+          red+=(fr-red)*opacity;green+=(fg-green)*opacity;blue+=(fb-blue)*opacity;
+        }
+        dst[p]=red;dst[p+1]=green;dst[p+2]=blue;dst[p+3]=255*alpha;
+      }
+      for(let y=Y;y<start;y++)dst[at(x,y)+3]=0;
+    }
+    work.putImageData(film,0,0,0,0,W,bottom-Y);
+  }
+  // A bubble refracts the liquid at the rim. Use two soft reflections and
+  // a warm caustic at the base, with a fainter highlight on the far side.
+  function lens() {
+    const g=make(64,64);
+    const r=g.createRadialGradient(32,32,1,32,32,32);
+    for(const [k,c] of [[0,'#ea490432'],[.49,'#ff702535'],[.73,'#65080076'],
+      [.82,'#580a0072'],[.87,'#ff6c1580'],[.93,'#f8853030'],[1,'#fe710000']])r.addColorStop(k,c);
+    g.fillStyle=r;g.fillRect(0,0,64,64);
+    function reflection(x,y,w,h,a,hot){
+      g.save();g.translate(x,y);g.rotate(a);g.scale(w,h);
+      const v=g.createRadialGradient(0,0,0,0,0,1);
+      v.addColorStop(0,hot);v.addColorStop(.45,'#ff7210cb');v.addColorStop(1,'#ff802100');
+      g.fillStyle=v;g.fillRect(-1,-1,2,2);g.restore();
+    }
+    reflection(19,19,17,13,-.8,'#ffda80');
+    reflection(29,50,24,11,.08,'#ff8623ca');
+    reflection(50,28,6,9,-.1,'#ffce839c');
+    return g.canvas;
+  }
+  const bubble=lens(), farBubble=make(11,10);
+  farBubble.drawImage(bubble,0,0,11,10);
+  const bubbles=Array.from({length:137},(_,i)=>({
+    radius:1.7+rand()**3*(i%7===0?10.2:5.7),phase:rand(),
+    period:1.1+rand()*1.52,angle:i%3===0?-1.75+rand()*.92:i%3===1?.63+rand()*1.29:-3.11+rand()*TAU,
+    radial:68+rand()*137,offset:rand()*TAU
+  }));
+  const glint=make(48,20);
+  const g=glint.createRadialGradient(24,10,0,24,10,10);
+  g.addColorStop(0,'#fffee7');g.addColorStop(.27,'#ffdb8bbb');g.addColorStop(1,'#ff9a3700');
+  glint.translate(24,10);glint.scale(2.4,1);glint.translate(-24,-10);
+  glint.fillStyle=g;glint.fillRect(14,0,20,20);
+  function reflections(t) {
+    for(let i=0;i<81;i++){
+      const theta=i*2.39996+t*(.40+.041*(i%5));
+      const r=45+(i*121%209),z=r*cos(theta);
+      const x=axis+r*sin(theta), y=731+.119*z+drop[r]+3.8*sin(.089*x-t*4.7+i);
+      if((abs(x-axis)<35 && y<749) || y>=front[floor(x)]-2)continue;
+      const a=.5+.5*sin(theta*5.5+i*4.53+sin(t*3.45+i)*1.5);
+      const w=(4+i%11)*(.42+a),h=w*(.33+.14*cos(i*43.1));
+      work.globalAlpha=a*a*sat((front[floor(x)]-y-1)/9)*.74*sat((abs(x-axis)-32)/10+sat((y-748)/5));
+      work.drawImage(glint.canvas,x-w,y-Y-h,w*2,h*2);
+    }
+  }
+  const blades=make(156,43);
+  function impeller(t) {
+    // Project pitched blades at four positions on the rotor. The near pair
+    // passes over the hub, while the far pair is occluded by it.
+    const angle=3.62*t;
+    const c=blades;
+    c.clearRect(0,0,156,43);
+    c.save();c.scale(.5,.5);c.translate(156,40);
+    for(const near of [false,true]){
+      if(near){
+        c.globalAlpha=.86;
+        c.drawImage(src,1261,899,80,53,-40,-22,80,53);
+        c.globalAlpha=.92;c.drawImage(glint.canvas,-48,-15,58,12);
+      }
+      for(let i=0;i<4;i++){
+        const u=angle+i*PI*.5;
+        const dx=sin(u),dz=cos(u);
+        if((dz>0)!==near)continue;
+        const x=dx*140,y=dz*17;
+        const w=16*dz,h=2.8*dx;
+        c.globalAlpha=.45+.17*dz;
+        c.beginPath();
+        c.moveTo(dx*21-w,-8-h);
+        c.lineTo(x-w,-8+y-h);
+        c.quadraticCurveTo(x*1.02,-5+y,x+w,y+h+11);
+        c.lineTo(dx*21+w,11+h);
+        c.closePath();
+        const shine=c.createLinearGradient(x,y-11,x,y+12);
+        shine.addColorStop(0,'#ff6f08');shine.addColorStop(.35,'#620600');shine.addColorStop(.76,'#550700');shine.addColorStop(1,'#ad2300');
+        c.fillStyle=shine;c.fill();
+        c.globalAlpha=.43*abs(dx);
+        c.drawImage(glint.canvas,x*.85-30,y*.85-12,60,12);
+      }
+    }
+    c.restore();
+    work.globalAlpha=.89;
+    work.drawImage(c.canvas,axis-156,881-Y,312,86);
+  }
+  function streams(t) {
+    for(const b of bubbles){
+      const age=(t/b.period+b.phase)%1;
+      const angle=b.angle+age*1.08+.055*sin(4.1*t+b.offset);
+      const radius=b.radial+22*sin(PI*age)+4*sin(19*age+b.offset);
+      const z=cos(angle), x=axis+radius*sin(angle)+3*sin(age*14+b.offset);
+      if(x<111 || x>502)continue;
+      const level=front[floor(x)]+24;
+      const y=954-(954-(lip[floor(x)]+28))*age+9*z+4*sin(b.offset+age*11);
+      const r=b.radius*(1+.34*age)*(.97+.12*z);
+      const h=r*(.83+.1*sin(t*10+b.offset));
+      const fade=sat((x-112)/16)*sat((505-x)/22)*(z<0?1-rod[floor(x)]:1);
+      work.globalAlpha=sat(age*7)*sat((1-age)*16)*sat((y-level)/15)*(.67+.16*z)*fade;
+      work.drawImage(z<.63?farBubble.canvas:bubble,x-r,y-h-Y,r*2,h*2);
+      if(r>3.8) {
+        work.globalAlpha*=.19+.12*sin(b.offset+age*23);
+        work.drawImage(glint.canvas,x-2.5*r,y-h*.35-r*1.1-Y,4*r,2.5*r);
+      }
+    }
+  }
+  return (ctx,t,weight,bottom=1024)=>{
+    bottom=Math.min(1024,Math.ceil(bottom)+2);
+    if(bottom<=Y)return;
+    fluid(t,bottom);
+    work.save();
+    work.beginPath();work.rect(109,0,402,H);work.clip();
+    reflections(t);
+    impeller(t);
+    streams(t);
+    work.restore();
+    ctx.globalAlpha=weight;
+    ctx.drawImage(work.canvas,0,0,W,bottom-Y,1024,Y,W,bottom-Y);
+    ctx.globalAlpha=1;
+  };
+}
+
 function makePlate(surface) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
@@ -289,39 +626,8 @@ function makePlate(surface) {
     });
   }
 
-  // Small, irregular bubble streams stay below the foam, clear of the shaft.
-  const bubbles = [
-    [1193,3.8,1.42,.20],[1214,5.8,1.85,.70],[1251,3.1,1.68,.47],
-    [1178,3.2,2.04,.84],[1234,4.7,1.55,.01],[1395,4.8,1.99,.44],
-    [1429,3.3,1.78,.72],[1461,5.5,1.49,.56],[1475,2.9,2.28,.13],
-    [1372,3.7,1.67,.89],[1448,3.2,2.26,.36]
-  ];
-  function tank(t) {
-    const p = t/4.8, a = bell(p);
-    glow(1110+385*p,521,42,41,0,.36*a);
-    glow(1225+99*p,111,12,118,0,.39*a);
-    glow(1170+300*p,700,16,86,0,.16*a);
-    glow(1150+346*p,786-17*Math.pow(2*p-1,2),38,7,.09,.34*a,warm);
-    for (const [base,r,period,offset] of bubbles) {
-      const u = (t/period+offset)%1;
-      const x = base+6*Math.sin(9*u+base)+4*Math.sin(4*t+offset);
-      const y = 981-187*u;
-      const opacity = strength * clamp(u*7) * clamp((1-u)*10);
-      ctx.globalAlpha = opacity*.58;
-      ctx.beginPath();
-      ctx.ellipse(x,y,r,r*.9,0,0,Math.PI*2);
-      ctx.lineWidth = 1.3;
-      ctx.strokeStyle = '#ffbe62';
-      ctx.stroke();
-      ctx.globalAlpha = opacity*.95;
-      ctx.beginPath();
-      ctx.arc(x-r*.32,y-r*.44,r*.37,0,Math.PI*2);
-      ctx.fillStyle = '#fff5c2';
-      ctx.fill();
-      glow(x,y+r*.71,r*.96,r*.51,0,.6*opacity,warm);
-    }
-  }
-  const paint = classes.contains('protein') ? protein : classes.contains('pigment') ? pigment : tank;
+  const liquid=classes.contains('tank') ? makeLiquid(surface) : null;
+  const paint=classes.contains('protein') ? protein : pigment;
   function draw(time,intensity) {
     if (!ready) return;
     ctx.setTransform(1,0,0,1,0,0);
@@ -329,7 +635,9 @@ function makePlate(surface) {
     if (!(intensity>0)) return;
     strength = clamp(intensity);
     ctx.setTransform(scaleX,0,0,scaleY,ox,oy);
-    paint(time);
+    if(liquid) liquid(ctx,time,strength,(canvas.height-oy)/scaleY);
+    else if(!classes.contains('tank')) paint(time);
+    else throw Error('Missing tank artwork');
   }
   draw.resize = resize;
   resize();
@@ -356,7 +664,7 @@ try { if(localStorage.getItem(storageKey)==='paused') play=false; } catch (_) {}
 let render=null, viewport=null, heroOn=false, broken=false;
 let timer=0, previous=0, tick=0, seconds=0, px=0, py=0, aimX=0, aimY=0;
 const plates=[...document.querySelectorAll('.plates .cover>span,.topic .cover>span')].map(node=>({
-  node, frame:node.closest('[data-plate],.topic'), draw:null, visible:false, t:0, active:false
+  node, continuous:node.parentElement.classList.contains('tank'), frame:node.closest('[data-plate],.topic'), draw:null, visible:false, t:0, active:false
 }));
 const label=()=>{
   const en=document.documentElement.lang==='en';
@@ -445,7 +753,7 @@ function init() {
 }
 function running() {
   return play && !document.hidden && !document.documentElement.classList.contains('modal-open') &&
-    ((heroOn && render && !broken && viewport) || plates.some(p=>p.active && p.t<4.8));
+    ((heroOn && render && !broken && viewport) || plates.some(p=>p.active && !p.failed && (p.continuous || p.t<4.8)));
 }
 function sync() {
   if(!document.documentElement.classList.contains('modal-open')) init();
@@ -459,7 +767,7 @@ function sync() {
 function frame(now){
   timer=0;
   if(!running()) return;
-  const step=1000/(precision.matches?60:30);
+  const step=1000/(precision.matches && (heroOn || plates.some(p=>p.active && !p.continuous))?60:30);
   if(now-tick<step-1.1){timer=requestAnimationFrame(frame);return;}
   tick=now;
   const dt=previous?Math.min(.065,(now-previous)*.001):0;
@@ -471,19 +779,21 @@ function frame(now){
     try {paint();} catch(_) {failSafe();}
   }
   for (const p of plates) {
-    if(!p.active || p.t>=4.8) continue;
-    p.t=Math.min(4.8,p.t+dt);
-    try {p.draw(p.t,Math.min(1,p.t*3.5,(4.8-p.t)*3));}
-    catch (_) {p.t=4.8;p.node.querySelector('canvas')?.remove();p.draw=null;}
+    if(!p.active || p.failed || (!p.continuous && p.t>=4.8)) continue;
+    p.t=p.continuous?p.t+dt:Math.min(4.8,p.t+dt);
+    if(p.continuous && now-p.lastPaint<32) continue;
+    p.lastPaint=now;
+    try {p.draw(p.t,Math.min(1,p.t*3.5,p.continuous?1:(4.8-p.t)*3));}
+    catch (_) {p.failed=true;p.node.querySelector('canvas')?.remove();p.draw=null;}
   }
   if(running()) timer=requestAnimationFrame(frame);
 }
 function updatePlate(p,replay=false) {
-  const on=p.visible && play && (p.frame.open===true || p.frame.getAttribute('aria-pressed')==='true');
+  const on=!p.failed && p.visible && play && (p.frame.open===true || p.frame.getAttribute('aria-pressed')==='true');
   if(on && (!p.active || replay)) {
     if(!p.draw) p.draw=makePlate(p.node);
     p.draw.resize();
-    p.t=0;
+    p.t=0;p.lastPaint=-Infinity;
   } else if(!on && p.active && p.draw) p.draw(0,0);
   p.active=on;
 }
@@ -509,7 +819,7 @@ const tabs=new MutationObserver(()=>{
 for(const p of plates) {
   tabs.observe(p.frame,{attributes:true,attributeFilter:['aria-pressed','open']});
   p.frame.addEventListener('pointerenter',()=>{
-    if(precision.matches && p.active && p.t>=4.8){updatePlate(p,true);sync();}
+    if(precision.matches && !p.continuous && p.active && p.t>=4.8){updatePlate(p,true);sync();}
   });
 }
 const sizeObserver=new ResizeObserver(entries=>{

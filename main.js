@@ -387,3 +387,17 @@ const requested=new URLSearchParams(location.search).get('lang');
 translate(requested==='en'||requested==='zh'?requested:saved);
 
 routeImage();
+
+// Open just the scale-up illustration when arriving through its shareable link.
+function showFermenter(){
+ if(location.hash!=='#fermenter')return;
+ const topic=one('#topic-scale');
+ subjects.forEach(item=>item.open=item===topic);
+ highlight('scale');
+ const target=innerWidth<=805?topic:one('.research-body');
+ const y=target.getBoundingClientRect().top+scrollY-one('#mast').getBoundingClientRect().bottom;
+ window.scrollTo({top:y-20,behavior:'instant'});
+ updateNav();
+}
+window.addEventListener('hashchange',showFermenter);
+showFermenter();
