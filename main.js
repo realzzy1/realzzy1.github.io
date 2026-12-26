@@ -6,26 +6,26 @@ const content={
     '为什么是虾青素？',
     '虾青素是一种橙红色的类胡萝卜素。我的硕士研究想回答一个问题：能不能让大肠杆菌在合成这种色素时，既积累得多，又得到更高比例的目标产物？',
     '我最初关心的是酶。催化相邻反应的两种酶在细胞里离得有多近？换一种来源的酶，产物组成会怎样变化？到了发酵罐旁，一个意想不到的问题出现了。',
-    '50 L','在多轮 5  和 10  发酵的基础上，课题正在向 50 L 放大。',
+    '50 L','在多轮 5 L 和 10 L 发酵的基础上，课题正在向 50 L 放大。',
     '放大时，我发现上清液里也能检测到虾青素。如果只分析收集到的菌体，就可能少算一部分产物。至于色素通过什么途径进入上清，仍是我在追问的问题。'
   ],en:[
     'Why astaxanthin?',
     'Astaxanthin is a red-orange carotenoid. My master’s work asks how E. coli can accumulate more of this pigment while producing a larger share of the desired form.',
     'I started with enzymes. How close are the proteins that catalyze consecutive steps? How would an enzyme from another source change the mix of products? Working with a fermenter brought a different question into focus.',
-    '50 L','Scale-up is underway following multiple runs in 5  and 10  bioreactors.',
+    '50 L','Scale-up is underway following multiple runs in 5 L and 10 L bioreactors.',
     'I detected astaxanthin in the liquid left after the cells were collected. Counting only the pigment inside the cells could underestimate the total. How it reached that liquid is an open question.'
   ],next:'assembly'},
   assembly:{image:'protein',zh:[
     '两套支架，位置有多重要？',
     '合成虾青素需要多种酶接连完成反应。我借鉴聚酮合酶中相邻模块彼此识别的方式，用蛋白支架把两对关键酶分别组织起来。',
     '有一次，我保留两套支架，只调换它们在通路中的位置，产量就发生了变化。这促使我把复合物结构预测、荧光成像和产物定量放在一起，逐项比较不同组合。',
-    '3.14×','在另一组对照中，双支架组每克干菌体积累 12.55  虾青素，无支架对照为 4.00 。',
+    '3.14×','在另一组对照中，双支架组每克干菌体积累 12.55 mg 虾青素，无支架对照为 4.00 mg。',
     '成像可以告诉我两种蛋白分布在哪里。至于中间产物是否真的在酶之间直接传递，还要考虑蛋白表达量和稳定性的影响。这是我想继续研究的多酶协作问题。'
   ],en:[
     'Does scaffold placement matter?',
     'A sequence of enzymes makes astaxanthin. Inspired by the way neighboring modules of polyketide synthases recognize each other, I used protein scaffolds to organize two pairs of these enzymes.',
     'When I switched the positions of the same two scaffolds, production changed. I compared predicted structures and fluorescence images alongside the quantities of pigment formed.',
-    '3.14×','In a separate comparison, the dual-scaffold strain accumulated 12.55  per gram of dry cells versus 4.00  in the scaffold-free control.',
+    '3.14×','In a separate comparison, the dual-scaffold strain accumulated 12.55 mg per gram of dry cells versus 4.00 mg in the scaffold-free control.',
     'Fluorescence shows where proteins are located. To establish direct transfer of intermediates, I would also need to account for differences in protein abundance and stability.'
   ],next:'enzyme'},
   enzyme:{image:'pigment',zh:[
@@ -46,18 +46,18 @@ const content={
     '为了了解细胞内的物质供应对虾青素积累有多大影响，我比较了六株工程菌的 NAD(P)H 水平，并考察了前体和辅酶供给对产量的影响。',
     '在双支架菌株的基础上，我比较了代谢调控前后每升培养液中的虾青素含量。',
     '+49.44%','强化前体与辅酶供给后，虾青素摇瓶滴度相对双支架单质粒对照的增幅。',
-    '进入 5 、10  发酵罐后，我开始跟踪不同批次的生长与产物积累，也追查过菌株传代后产量下降的原因。如今课题推进到 50 L，我尤其关心的是摇瓶里看到的优势能否在更大规模下稳定重现。'
+    '进入 5 L、10 L 发酵罐后，我开始跟踪不同批次的生长与产物积累，也追查过菌株传代后产量下降的原因。如今课题推进到 50 L，我尤其关心的是摇瓶里看到的优势能否在更大规模下稳定重现。'
   ],en:[
     'From flasks to bioreactors',
     'I measured NAD(P)H levels in six engineered strains and studied how the supply of precursors and cofactors affected astaxanthin accumulation.',
     'Using the dual-scaffold strain as a starting point, I compared the amount of astaxanthin produced per liter before and after metabolic changes.',
     '+49.44%','Increase in shake-flask titer relative to the single-plasmid dual-scaffold control after changes to precursor and cofactor supply.',
-    'In 5  and 10  reactors I tracked growth and pigment accumulation across runs. I also investigated a drop in production after serial passaging. As we move to 50 L, I want to know which gains from shake flasks will hold up at scale.'
+    'In 5 L and 10 L reactors I tracked growth and pigment accumulation across runs. I also investigated a drop in production after serial passaging. As we move to 50 L, I want to know which gains from shake flasks will hold up at scale.'
   ],next:'assembly'}
 };
 const chart=[
- {values:[12.20,10.07],max:14,zh:['虾青素滴度 · mg/L','按发酵液体积计算，单支架组每升多产 2.13 。'],en:['Astaxanthin titer · mg/L','The single-scaffold strain produced 2.13  more per liter.']},
- {values:[9.71,12.55],max:14,zh:['单位菌体干重虾青素含量 · mg/g DCW','按菌体干重计算，双支架组每克多积累 2.84 。'],en:['Astaxanthin content · mg/g dry cell weight','The dual-scaffold strain accumulated 2.84  more per gram.']},
+ {values:[12.20,10.07],max:14,zh:['虾青素滴度 · mg/L','按发酵液体积计算，单支架组每升多产 2.13 mg。'],en:['Astaxanthin titer · mg/L','The single-scaffold strain produced 2.13 mg more per liter.']},
+ {values:[9.71,12.55],max:14,zh:['单位菌体干重虾青素含量 · mg/g DCW','按菌体干重计算，双支架组每克多积累 2.84 mg。'],en:['Astaxanthin content · mg/g dry cell weight','The dual-scaffold strain accumulated 2.84 mg more per gram.']},
  {values:[3.92,2.51],max:4.5,zh:['菌液光密度 · OD₆₀₀','单支架组菌液的光密度更高，两个组的生物量有差异。'],en:['Optical density · OD₆₀₀','The higher optical density of the single-scaffold culture indicates a difference in biomass.']}
 ];
 const menu=one('#menu'),nav=one('#nav'),detail=one('#detail'),langBtn=one('#language');
