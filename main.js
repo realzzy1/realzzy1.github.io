@@ -10,16 +10,16 @@ const content={
     '放大时，我发现上清液里也能检测到虾青素。如果只分析收集到的菌体，就可能少算一部分产物。至于色素通过什么途径进入上清，仍是我在追问的问题。'
   ],en:[
     'Why astaxanthin?',
-    'Astaxanthin is a red-orange carotenoid. My master’s work asks how E. coli can accumulate more of this pigment while producing a larger share of the desired form.',
-    'I started with enzymes. How close are the proteins that catalyze consecutive steps? How would an enzyme from another source change the mix of products? Working with a fermenter brought a different question into focus.',
-    '50 L','Scale-up is underway following multiple runs in 5 L and 10 L bioreactors.',
-    'I detected astaxanthin in the liquid left after the cells were collected. Counting only the pigment inside the cells could underestimate the total. How it reached that liquid is an open question.'
+    'Astaxanthin is a red-orange carotenoid. For my master’s research, I’m asking whether E. coli can accumulate more astaxanthin while producing a higher proportion of the form we want.',
+    'I started with the enzymes. How close together are the ones that catalyze consecutive reactions inside the cell? How does switching to an enzyme from a different source change the mix of products? When I moved to a bioreactor, an unexpected question came up.',
+    '50 L','After several runs in 5 L and 10 L bioreactors, we’re now scaling up to 50 L.',
+    'I also found astaxanthin in the supernatant, the liquid left after I collected the cells. If I measured only the pigment in the cells, I could underestimate the total. I’m still trying to understand how the pigment got there.'
   ]},
 };
 const chart=[
  {values:[12.20,10.07],max:14,zh:['虾青素滴度 · mg/L','按发酵液体积计算，单支架组每升多产 2.13 mg。'],en:['Astaxanthin titer · mg/L','The single-scaffold strain produced 2.13 mg more per liter.']},
  {values:[9.71,12.55],max:14,zh:['单位菌体干重虾青素含量 · mg/g DCW','按菌体干重计算，双支架组每克多积累 2.84 mg。'],en:['Astaxanthin content · mg/g dry cell weight','The dual-scaffold strain accumulated 2.84 mg more per gram.']},
- {values:[3.92,2.51],max:4.5,zh:['菌液光密度 · OD₆₀₀','单支架组菌液的光密度更高，两个组的生物量有差异。'],en:['Optical density · OD₆₀₀','The higher optical density of the single-scaffold culture indicates a difference in biomass.']}
+ {values:[3.92,2.51],max:4.5,zh:['菌液光密度 · OD₆₀₀','单支架组菌液的光密度更高，两个组的生物量有差异。'],en:['Optical density · OD₆₀₀','The single-scaffold culture had a higher optical density, suggesting greater biomass.']}
 ];
 const menu=one('#menu'),nav=one('#nav'),detail=one('#detail');
 const localizable=all('[data-en]').map(el=>[el,el.innerHTML]);
@@ -57,9 +57,12 @@ function translate(target){
  updateAddress();
  document.documentElement.lang=say('zh-CN','en');
  document.title=say(titleZh,'Zhiyu Zhang · Synthetic Biology and Metabolic Engineering | UCAS');
- description.content=say(descZh,'Zhiyu Zhang, master’s student at UCAS. Research on astaxanthin synthesis, enzyme organization and fermentation scale-up. Research highlights, CV and contact.');
+ description.content=say(descZh,'Zhiyu Zhang is a master’s student at the University of Chinese Academy of Sciences. His research focuses on astaxanthin production in E. coli, enzyme assembly and fermentation scale-up.');
  one('link[rel=canonical]').href=publicURL;
  one('meta[property="og:url"]').content=publicURL;
+ one('meta[property="og:locale"]').content=say('zh_CN','en_US');
+ one('meta[property="og:locale:alternate"]').content=say('en_US','zh_CN');
+ one('meta[property="og:image:alt"]').content=say('张志宇 Zhiyu Zhang · 个人主页','Zhiyu Zhang’s profile card with QR code');
  one('.cardlink[download]').href=say('zhiyu-zhang.vcf?v='+document.documentElement.dataset.build,'zhiyu-zhang-en.vcf?v='+document.documentElement.dataset.build);
  const imageUrl=say('profile.jpg?v='+document.documentElement.dataset.build,'profile-en.jpg?v='+document.documentElement.dataset.build);
  one('#share-pane img').dataset.src=imageUrl;
@@ -71,7 +74,7 @@ function translate(target){
    else el.removeAttribute('title')
  });
  all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
- one('.microbe').alt=say('虾青素细胞工厂概念图，一株橙红色的大肠杆菌','Conceptual illustration of an orange-red E. coli cell');
+ one('.microbe').alt=say('虾青素细胞工厂概念图，一株橙红色的大肠杆菌','An orange-red E. coli cell illustrating microbial astaxanthin production');
  all('[data-alt-en]').forEach(e=>{e.dataset.altZh=e.dataset.altZh||e.alt;e.alt=say(e.dataset.altZh,e.dataset.altEn)});
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
@@ -354,7 +357,7 @@ one('#copy-mail').onclick=async()=>{
    field.remove();one('#copy-mail').focus({preventScroll:true});
  }
  if(!copied){const range=document.createRange();range.selectNodeContents(one('.email a'));getSelection().removeAllRanges();getSelection().addRange(range)}
- msg.textContent=copied?say('邮箱已复制','Email copied'):say('邮箱已选中，请复制','Email selected. Copy to use it.');
+ msg.textContent=copied?say('邮箱已复制','Email address copied'):say('邮箱已选中，请复制','Copy the selected email address.');
  clearTimeout(copyTimer);copyTimer=setTimeout(()=>msg.textContent='',3200);
 };
 const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer),film=one('.film');

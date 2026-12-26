@@ -910,7 +910,15 @@ nav a:hover,.plain:hover,.record a:hover{color:#bb3513}
 /* Interactive artwork. The original picture provides layout, alt text and fallback. */
 .art .cell-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
 .art.in-motion .cell-motion{visibility:visible}
-.art.in-motion .microbe{opacity:0}
+.art.in-motion:not(.photo-motion) .microbe{opacity:0}
+.art.photo-motion .microbe{transform-origin:0 0}
+.art.gentle-motion .microbe{transform-origin:68% 48%;animation:specimen-drift 8.4s ease-in-out infinite;animation-play-state:inherit}
+@keyframes specimen-drift{
+ 0%,100%{transform:scale(1.035) rotate(-.48deg)}
+ 45%{transform:translate(.65%,-.76%) scale(1.045) rotate(.8deg)}
+ 76%{transform:translate(-.23%,.28%) scale(1.04) rotate(.2deg)}
+}
+html[data-motion=paused] .art.gentle-motion .microbe{animation-duration:8.4s!important;animation-play-state:paused}
 .motion-switch{position:absolute;right:clamp(18px,2.3vw,42px);bottom:1.15rem;width:44px;height:44px;display:grid;place-items:center;color:#302a27;border-radius:50%;touch-action:manipulation}
 .motion-switch[hidden]{display:none}
 .motion-switch::before,.motion-switch::after{content:"";grid-area:1/1}

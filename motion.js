@@ -2,10 +2,12 @@
 'use strict';
 // The source photograph defines the resting pose and the coordinate system (1672 x 941).
 // Reuse its focal planes at native resolution. All movement is drawn at runtime.
-function makeSpecimen(image) {
+function makeSpecimen(image, overlay=false) {
   const sin = Math.sin, cos = Math.cos, pi = Math.PI;
   const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
   function layer(x,y,w,h,outline) {
+    // The native-image renderer needs no photographic textures or pixel reads.
+    if (overlay) return null;
     const surface = document.createElement('canvas');
     surface.width=w; surface.height=h;
     const brush=surface.getContext('2d');
@@ -183,8 +185,39 @@ function makeSpecimen(image) {
     }
     c.restore();
   }
+  // Only cover the printed filaments, out in the white margin of the image.
+  // Their moving counterparts attach at the same roots. The central part of
+  // this canvas stays transparent even if the browser drops every texture.
+  function margins(c) {
+    c.beginPath();
+    c.moveTo(-50,632); c.lineTo(673,632); c.lineTo(673,765);
+    c.lineTo(703,807); c.lineTo(762,822); c.lineTo(793,838);
+    c.lineTo(816,985); c.lineTo(-50,985); c.closePath();
+    c.moveTo(1318,490); c.lineTo(1360,489); c.lineTo(1460,430);
+    c.lineTo(1475,404); c.lineTo(1475,368); c.lineTo(1564,326);
+    c.lineTo(1626,242); c.lineTo(1720,242); c.lineTo(1720,552);
+    c.lineTo(1318,552); c.closePath();
+    c.fillStyle='#fff'; c.fill();
+  }
   return function draw(c,t,px,py) {
     const body=pose(t,px,py);
+    if (overlay) {
+      // Small overscan keeps the photo edges outside the crop as it turns.
+      const k=.64, zoom=1.055;
+      body.a=zoom+(body.a-1)*k; body.b*=k;
+      body.c*=k; body.d=zoom+(body.d-1)*k;
+      body.x=k*body.x+(1-zoom)*cx;
+      body.y=k*body.y+(1-zoom)*cy;
+      c.save();
+      c.transform(body.a,body.b,body.c,body.d,body.x,body.y);
+      margins(c);
+      for(const f of threads) fiber(c,f,t);
+      membrane(c,t,body);
+      c.restore();
+      suspension(c,t,px,py,false);
+      suspension(c,t,px,py,true);
+      return body;
+    }
     plane(c,far,36*sin(.34*t+.3)-19*px,-12+11*cos(.5*t)-6*py,.049*sin(.45*t),1.055);
     plane(c,distant,15*cos(.46*t)-9*px,-13+8*sin(.7*t)-4*py,0,1.06);
     plane(c,small,26*sin(.55*t+.6)-12*px,19*cos(.55*t+.1)-9*py,.078*sin(.58*t),1+.038*sin(.73*t));
@@ -760,13 +793,20 @@ function announce(){
   root.dataset.motion=play?'playing':'paused';
   document.dispatchEvent(new CustomEvent('portfolio-motion',{detail:play}));
 }
-if(!window.IntersectionObserver || !window.ResizeObserver || !window.Path2D ||
+// On phones and in embedded browsers keep the decoded <img> as the subject.
+// Only the highlights and moving filaments belong to the transparent canvas.
+const ua=navigator.userAgent||'';
+const overlay=/MicroMessenger|WeChat|wxwork|iPhone|iPad|iPod|Android/i.test(ua) ||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) || window.innerWidth<=805;
+if(overlay && hero)hero.classList.add('photo-motion');
+if(!window.IntersectionObserver || !window.ResizeObserver ||
    !window.requestAnimationFrame) {play=false;announce();return;}
 const canvas=document.createElement('canvas');
 canvas.className='cell-motion';
 canvas.setAttribute('aria-hidden','true');
-const ctx=canvas.getContext('2d',{alpha:false});
-if(!ctx) {play=false;announce();return;}
+let ctx=null;
+try{ctx=canvas.getContext('2d',{alpha:overlay});}catch(_){}
+let probe=true, nextProbe=0;
 const line=hero?.querySelector('.leader'),pin=line?.querySelectorAll('circle')||[];
 const pointerLine=line?.querySelector('path');
 const originalLine=pointerLine?.getAttribute('d');
@@ -791,15 +831,31 @@ const label=()=>{
 };
 function staticHero() {
   hero?.classList.remove('in-motion');
+  if(photo?.style)photo.style.transform='';
+  hero?.classList.remove('gentle-motion');
   for(const point of pin) point.removeAttribute('transform');
   if(pointerLine)pointerLine.setAttribute('d',originalLine);
 }
 function failSafe() {
   broken=true;
   staticHero();
+  render=null;
+  viewport=null;
+  canvas.remove?.();
+  drift();
+}
+function drift(){
+  if(!broken || !photo || !hero)return;
+  if(play && photo.naturalWidth)hero.classList.add('gentle-motion');
+  if(hero.style)hero.style.animationPlayState=unobscured() && heroOn?'running':'paused';
 }
 function measure() {
+  probe=true;
+  // Read the original layout, never the box of a rotated previous frame.
+  const old=overlay && photo.style.transform;
+  if(old)photo.style.transform='';
   const box=hero.getBoundingClientRect(), rect=photo.getBoundingClientRect();
+  if(old)photo.style.transform=old;
   if(!box.width || !box.height || !rect.width) { viewport=null; return; }
   const style=getComputedStyle(photo);
   const [x,y]=style.objectPosition.split(' ').map(s=>parseFloat(s)*.01);
@@ -831,15 +887,39 @@ function measure() {
     edge.addColorStop(.90,'rgba(255,255,255,0)');
     edge.addColorStop(.986,'#fff');
   }
-  viewport={w,h,unit,left,top,track,edge,dx:w/box.width,dy:h/box.height};
+  const ox=left-(rect.left-box.left), oy=top-(rect.top-box.top);
+  viewport={w,h,unit,left,top,track,edge,ox,oy,dx:w/box.width,dy:h/box.height};
+}
+// Some WebViews silently discard a canvas backing store on backgrounding.
+// On the full renderer check the actual output before revealing the canvas,
+// on re-entry, and at long intervals. Never read the mobile frame back.
+function subjectVisible(x,y) {
+  const p=ctx.getImageData(Math.round(x)-6,Math.round(y)-6,12,12).data;
+  let n=0;
+  for(let i=0;i<p.length;i+=4)if(p[i+3]>128 && p[i]-p[i+2]>70)n++;
+  return n>28;
 }
 function paint() {
   if(!render || !viewport || broken) return;
   const {w,h,unit,left,top,track,edge,dx,dy}=viewport;
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+  if(ctx.isContextLost?.()){failSafe();return;}
+  if(overlay) ctx.clearRect(0,0,w,h);
+  else {ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);}
   ctx.setTransform(unit*dx,0,0,unit*dy,left*dx,top*dy);
   const matrix=render(ctx,seconds,px,py);
+  if(overlay){
+    const {ox,oy}=viewport;
+    const {a,b,c,d,x,y}=matrix;
+    // Express the specimen pose in the element's CSS pixel coordinates,
+    // including the crop from object-fit and object-position.
+    const tx=unit*x+(1-a)*ox-c*oy;
+    const ty=unit*y-b*ox+(1-d)*oy;
+    photo.style.transform='matrix('+[a,b,c,d,tx,ty].join(',')+')';
+  }else if(probe || seconds>=nextProbe){
+    if(!subjectVisible((left+1134*unit)*dx,(top+449*unit)*dy)){failSafe();return;}
+    probe=false;nextProbe=seconds+2;
+  }
   if(edge) {
     ctx.fillStyle=edge;
     ctx.fillRect(-100,-140,1900,235);
@@ -859,9 +939,10 @@ function paint() {
 const unobscured=()=>play && !document.hidden && !root.classList.contains('modal-open');
 function init(){
   if(render || broken || !photo.complete || !heroOn || !unobscured()) return;
-  if(photo.naturalWidth!==1672 || photo.naturalHeight!==941){failSafe();return;}
+  if(!photo.naturalWidth)return;
+  if(!ctx || photo.naturalWidth!==1672 || photo.naturalHeight!==941){failSafe();return;}
   try {
-    render=makeSpecimen(photo);
+    render=makeSpecimen(photo,overlay);
     photo.after(canvas);
     measure();
     paint();
@@ -872,6 +953,7 @@ const animating=p=>p.active && !p.failed && (p.continuous || p.t<4.8);
 const running=()=>unobscured() && (liveHero() || plates.some(animating));
 function sync(){
   init();
+  drift();
   if(running()){
     if(!timer){previous=0;tick=0;timer=requestAnimationFrame(frame);}
   } else {
@@ -1000,7 +1082,11 @@ for(const el of [hero,photo,hero?.querySelector('.specimen'),...plates.map(p=>p.
 const visibility=new IntersectionObserver(entries=>{
   for(const item of entries){
     const ratio=item.intersectionRatio ?? 1;
-    if(item.target===hero){heroOn=item.isIntersecting && ratio>=.12;continue;}
+    if(item.target===hero){
+      heroOn=item.isIntersecting && ratio>=.12;
+      if(heroOn)probe=true;
+      continue;
+    }
     const p=plates.find(panel=>panel.node.parentElement===item.target);
     if(p){
       // A narrow strip of the tank lid can be visible without any liquid.
@@ -1016,10 +1102,33 @@ if(hero)visibility.observe(hero);
 for(const p of plates)visibility.observe(p.node.parentElement);
 const pageState=new MutationObserver(()=>{label();sync();});
 pageState.observe(root,{attributes:true,attributeFilter:['lang','class']});
-document.addEventListener('visibilitychange',sync);
-window.addEventListener('pageshow',sync);
-photo?.addEventListener('load',sync);
-photo?.addEventListener('error',failSafe,{once:true});
+function recover(){
+  probe=true;
+  if(!document.hidden && !broken && render && heroOn && hero.classList.contains('in-motion')){
+    try{measure();paint();}catch(_){failSafe();}
+  }
+  sync();
+}
+canvas.addEventListener?.('contextlost',failSafe);
+document.addEventListener('visibilitychange',recover);
+window.addEventListener('pageshow',recover);
+window.addEventListener('focus',recover);
+photo?.addEventListener('load',recover);
+let retried=false;
+function retryPhoto(){
+  if(!photo || photo.naturalWidth || !photo.complete)return;
+  if(!retried && photo.dataset?.fallback){
+    retried=true;
+    photo.src=photo.dataset.fallback;
+  }else failSafe();
+}
+photo?.addEventListener('error',retryPhoto);
+retryPhoto();
+window.addEventListener('online',()=>{
+  if(!photo?.naturalWidth && photo?.complete && photo.dataset?.fallback){
+    photo.src=photo.dataset.fallback;
+  }
+});
 hero?.addEventListener('pointermove',e=>{
   if(!play || !heroOn || !precision.matches || e.pointerType!=='mouse')return;
   const r=hero.getBoundingClientRect();
