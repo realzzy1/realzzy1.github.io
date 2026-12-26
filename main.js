@@ -146,7 +146,7 @@ const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
 menu.onclick=()=>{
   const opening=!nav.classList.contains('open');
   setMenu(opening);
-  if(opening)one('a',nav).focus({preventScroll:true})
+  if(opening)one('a[aria-current]',nav)?.focus({preventScroll:true})
 };
 document.addEventListener('focusin',e=>{if(!menu.contains(e.target)&&!nav.contains(e.target))setMenu(false)});
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
@@ -200,7 +200,7 @@ function placeTopic(topic,behavior){
  const head=one('#mast').getBoundingClientRect().bottom;
  const top=topic.getBoundingClientRect().top;
  const first=one('.research-body').getBoundingClientRect().top;
- const pos=smallLayout.matches?top:Math.max(first,top-100);
+ const pos=smallLayout.matches?top:Math.max(first,top-30);
  window.scrollTo({top:scrollY+pos-head-15,behavior});
  updateNav()
 }
@@ -216,6 +216,9 @@ function chooseTopic(topic,jump=false){
   if(jump||smallLayout.matches||top<one('#mast').offsetHeight||top>innerHeight*.55){
    placeTopic(topic,Math.abs(old-top)>90?'instant':smooth())
   }
+  }else if(smallLayout.matches){
+  const head=one('#mast').getBoundingClientRect().bottom;
+  window.scrollTo({top:scrollY+one('#research').getBoundingClientRect().top-head,behavior:smooth()});
  }else if(top<one('#mast').offsetHeight)placeTopic(topic,'instant');
  updateNav()
 }
