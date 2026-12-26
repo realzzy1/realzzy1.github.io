@@ -18,7 +18,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=261226r3">
+<link rel="stylesheet" href="style.css?v=261226v3">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -28,6 +28,7 @@
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.4" height="13" rx="2.5"/><path d="M15.5 5.25A2.25 2.25 0 0 0 13.25 3H5.5A2.5 2.5 0 0 0 3 5.5v7.75a2.25 2.25 0 0 0 2.25 2.25"/></symbol>
 <symbol id="link" viewBox="0 0 24 24"><path d="m10 13.9 4-4M8.6 9.1 5 12.7c-5.2 5.2 1.1 11.5 6.3 6.3l3.6-3.6m-5.8-6.8L12.7 5c5.2-5.2 11.5 1.1 6.3 6.3l-3.6 3.6"/></symbol>
 <symbol id="cap" viewBox="0 0 24 24"><path d="m1.4 9.2 10.6-5 10.6 5L12 14.3zM5 11v5.7q7 5.1 14 0V11m3-1.3v6.1"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
 <symbol id="go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
 <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
@@ -44,14 +45,14 @@
   <a href="#recognition" data-en="Honors">成果与荣誉</a>
   <a href="#life" data-en="Life">实验室之外</a>
   <a href="#contact" class="small-contact" data-en="Contact">联系我</a>
- </nav>
+ <i id="nav-line" aria-hidden="true"></i></nav>
  <div class="actions">
-  <button type="button" id="language" aria-label="Switch to English"><span lang="zh-CN">中</span><i>/</i><span lang="en">EN</span></button>
+  <div id="language" role="group" aria-label="语言 / Language"><button lang="zh-CN" data-lang="zh" aria-pressed="true" aria-label="中文">中</button><i aria-hidden="true">/</i><button lang="en" data-lang="en" aria-pressed="false" aria-label="English">EN</button></div>
   <a class="btn dark mail" href="#contact"><svg><use href="#mail"/></svg><span data-en="Contact">联系我</span></a>
   <button type="button" id="menu" aria-label="菜单" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
  </div>
  </div>
-</header>
+<div class="reading" aria-hidden="true"></div></header>
 <main>
 <section class="hero" id="home" aria-labelledby="name">
  <div class="art"><img class="microbe" alt="虾青素细胞工厂概念图，一株橙红色的大肠杆菌" src="cell.webp" fetchpriority="high" width="1672" height="941">
@@ -66,10 +67,10 @@
  <h1 id="name"><span lang="zh-CN">张志宇</span><em lang="en">Zhiyu Zhang</em></h1>
  <p class="position" data-en="Master’s student, College of Life Sciences">中国科学院大学生命科学学院硕士研究生</p>
  <p class="affil" lang="en">University of Chinese Academy of Sciences</p>
- <p class="lead" data-en="I study how enzymes work together in E. coli to make astaxanthin, a red-orange pigment. After trials in 5 L and 10 L bioreactors, our team is now scaling up to 50 L.">我研究大肠杆菌如何合成虾青素，尤其关注细胞里几种酶怎样协作。经过多轮 5&nbsp;L 和 10&nbsp;L 发酵试验，我和团队正把研究推进到 50&nbsp;L。</p>
+ <p class="lead" data-en="I study how enzymes work together in E. coli to make astaxanthin, a red-orange pigment. After trials in 5 L and 10 L bioreactors, our team is now scaling up to 50 L.">我研究怎样让大肠杆菌合成更多虾青素。最初，我关注细胞里几种酶如何协作。如今，经过多轮 5&nbsp;L 和 10&nbsp;L 试验，我和团队正向 50&nbsp;L 发酵罐放大。</p>
  <div class="ctas">
- <a class="btn hot" href="#research" data-en="Explore research">探索研究</a>
- <a class="btn outline cv" href="zhiyu-zhang-cn.pdf?v=261226r3" download="张志宇-科研简历.pdf"><svg><use href="#download"/></svg><span data-en="Download CV">下载简历</span></a>
+ <a class="btn hot" href="#research"><span data-en="Explore research">探索研究</span><svg aria-hidden="true"><use href="#go"/></svg></a>
+ <a class="btn outline cv" href="zhiyu-zhang-cn.pdf?v=261226v3" download="张志宇-科研简历.pdf"><svg><use href="#download"/></svg><span data-en="Download CV">下载简历</span></a>
  </div>
  </div>
  </div>
@@ -77,32 +78,17 @@
 <section class="work section" id="research" aria-labelledby="work-title">
  <div class="wrap">
  <div class="sectionhead"><h2 id="work-title" data-en="Selected research">研究工作</h2><em lang="en">Selected Research</em></div>
- <div class="grid">
- <article>
- <button class="study" data-key="assembly" aria-haspopup="dialog">
- <span class="cover protein" role="img" aria-label="蛋白质结构示意"><span></span><b class="plus"><svg><use href="#plus"/></svg></b></span>
- <span class="studyname" data-en="Enzyme assembly in the cell">多酶空间组装</span></button>
- <p data-en="I compared how much astaxanthin cells accumulated when different scaffolds brought enzymes together.">我用两套蛋白支架把催化相邻反应的酶拉到一起，再比较不同排列下细胞能积累多少虾青素。</p>
- <div class="finding"><strong>3.14<small>×</small></strong><span data-en="Astaxanthin per gram of dry cells vs. the scaffold-free control">每克干菌体的虾青素含量<br>双支架组与无支架组之比</span></div>
- </article>
- <article>
- <button class="study" data-key="enzyme" aria-haspopup="dialog">
- <span class="cover pigment" role="img" aria-label="不同色泽的类胡萝卜素溶液示意"><span></span><b class="plus"><svg><use href="#plus"/></svg></b></span>
- <span class="studyname" data-en="Enzyme discovery and analysis">酶挖掘与产物鉴定</span></button>
- <p data-en="I selected two hydroxylases from structural and sequence data, then compared the amount and composition of their products by HPLC.">我根据蛋白质结构和序列筛出两种候选羟化酶，再用高效液相色谱比较产物的含量和组成。</p>
- <div class="finding"><strong><small>+</small>23.09<small>%</small></strong><span data-en="Astaxanthin per gram of dry cells vs. the original enzyme">更换羟化酶后每克干菌体<br>虾青素含量增幅</span></div>
- </article>
- <article>
- <button class="study" data-key="scale" aria-haspopup="dialog">
- <span class="cover tank" role="img" aria-label="发酵罐结构示意"><span></span><b class="plus"><svg><use href="#plus"/></svg></b></span>
- <span class="studyname" data-en="Metabolism and scale-up">代谢调控与发酵放大</span></button>
- <p data-en="I studied precursor and cofactor supply, then worked on high-density fermentation in 5 L and 10 L reactors. Scale-up to 50 L is underway.">我考察前体与辅酶供给对产量的影响，多次参与 5 L、10 L 高密度发酵，现正开展 50 L 放大研究。</p>
- <div class="finding"><strong><small>+</small>49.44<small>%</small></strong><span data-en="Shake-flask titer vs. the dual-scaffold control">相对双支架对照组的<br>摇瓶虾青素滴度增幅</span></div>
- </article>
- </div>
+ <div class="research-body"><figure class="illustrations"><div class="plates"><button type="button" data-plate="assembly" aria-controls="topic-assembly" aria-pressed="true"><span class="cover protein" aria-hidden="true"><span></span></span><span class="for-reader" data-en="Enzyme assembly">多酶空间组装</span></button>
+<button type="button" data-plate="enzyme" aria-controls="topic-enzyme" aria-pressed="false"><span class="cover pigment" aria-hidden="true"><span></span></span><span class="for-reader" data-en="Enzyme discovery and analysis">酶挖掘与产物鉴定</span></button>
+<button type="button" data-plate="scale" aria-controls="topic-scale" aria-pressed="false"><span class="cover tank" aria-hidden="true"><span></span></span><span class="for-reader" data-en="Metabolism and scale-up">代谢调控与发酵放大</span></button></div><figcaption><span data-caption="assembly" data-en="Protein structure · illustration">蛋白质结构示意</span><span data-caption="enzyme" hidden data-en="Carotenoid solutions · illustration">类胡萝卜素溶液示意</span><span data-caption="scale" hidden data-en="Bioreactor · illustration">发酵罐结构示意</span><a href="#lab-notes"><span data-en="Compare the data">看实验对比</span><svg aria-hidden="true"><use href="#go"/></svg></a></figcaption></figure><div class="topics"><details id="topic-assembly" class="topic" open><summary><b data-en="Enzyme assembly">多酶空间组装</b><span class="result"><strong>3.14×</strong><span data-en="Astaxanthin per gram of dry cells, relative to a scaffold-free control">双支架组与无支架组的单位干重虾青素含量之比</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><span class="cover protein" aria-hidden="true"><span></span></span><small data-en="Protein structure · illustration">蛋白质结构示意</small><h3 data-en="Does the arrangement of enzymes matter?">只改变酶在支架上的位置，产量也会变吗？</h3><p data-en="I used two protein scaffolds to organize pairs of enzymes. When I switched the positions of the scaffolds, the cells accumulated different amounts of pigment.">我用两套蛋白支架把催化相邻反应的酶组织起来。调换两套支架在通路中的位置，细胞积累的虾青素就变了。</p><p data-en="I compared structural predictions with fluorescence images and pigment measurements. In a separate comparison, the dual-scaffold strain accumulated 12.55 mg per gram of dry cells, versus 4.00 mg without scaffolds.">我把复合物的结构预测、荧光成像和产物定量放在一起比较。在另一组对照实验中，双支架组每克干菌体积累了 12.55 mg 虾青素，无支架组为 4.00 mg。</p><p data-en="Imaging shows where proteins are. Establishing whether an intermediate passes directly between enzymes requires accounting for changes in protein abundance and stability.">荧光成像可以显示蛋白质的位置。要判断中间产物是否在两种酶之间直接传递，还需排除蛋白表达量和稳定性变化的影响。</p></div></details>
+<details id="topic-enzyme" class="topic" ><summary><b data-en="Enzyme discovery and analysis">酶挖掘与产物鉴定</b><span class="result"><strong>+23.09%</strong><span data-en="Gain in astaxanthin per gram of dry cells after replacing the hydroxylase">更换羟化酶后，每克干菌体的虾青素含量增幅</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><span class="cover pigment" aria-hidden="true"><span></span></span><small data-en="Carotenoid solutions · illustration">类胡萝卜素溶液示意</small><h3 data-en="Do enzymes with the same name give the same products?">名称相同的酶，得到的产物也一样吗？</h3><p data-en="I selected two candidate hydroxylases from protein structure and sequence data and compared them with the original enzyme in a matched, scaffold-free experiment.">我从结构和序列出发，筛出两种候选羟化酶，在无支架条件下与原酶做同批比较。</p><p data-en="One candidate increased astaxanthin per gram of dry cells by 23.09%. The all-trans fraction of the chromatographic peak area rose from 75.55% to 88.97%, a gain of 13.42 percentage points.">其中一种候选酶使每克干菌体的虾青素含量提高了 23.09%。色谱图上，全反式虾青素的峰面积占比也从 75.55% 升至 88.97%，增加了 13.42 个百分点。</p><p data-en="Chiral HPLC identified the main product as (3S,3′S)-astaxanthin. All-trans describes double-bond geometry, while 3S and 3′S describe the two stereocenters.">手性色谱进一步确认主产物为 (3S,3′S)-虾青素。全反式描述双键的几何构型，3S 和 3′S 则描述两个手性中心。</p></div></details>
+<details id="topic-scale" class="topic" ><summary><b data-en="Metabolism and scale-up">代谢调控与发酵放大</b><span class="result"><strong>+49.44%</strong><span data-en="Gain in shake-flask titer relative to the dual-scaffold control">摇瓶虾青素滴度相对双支架对照组的增幅</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><span class="cover tank" aria-hidden="true"><span></span></span><small data-en="Bioreactor · illustration">发酵罐结构示意</small><h3 data-en="Will a gain in a flask hold up in a bioreactor?">摇瓶里的优势，到了发酵罐还能保留吗？</h3><p data-en="I compared cofactor levels in six strains to study how the supply of precursors and cofactors affects pigment accumulation.">我比较了六株工程菌的辅酶水平，考察前体与辅酶供给对虾青素积累的影响。</p><p data-en="After changes to precursor and cofactor supply, the shake-flask titer was 49.44% higher than in the dual-scaffold control. In bioreactors, I tracked growth and pigment accumulation across batches.">在摇瓶实验里，调整前体和辅酶供给后，虾青素滴度比双支架对照组提高了 49.44%。到了发酵罐旁，我开始跟踪不同批次的生长和产物积累。</p><p data-en="After multiple runs in 5 L and 10 L bioreactors, we are scaling up to 50 L. I am particularly interested in how reproducible the results are across batches.">经过多轮 5 L 和 10 L 试验，我们正在开展 50 L 放大研究。我尤其关心同一个结果能否跨批次稳定重现。</p></div></details></div></div>
  </div>
 </section>
-<section class="notebook" aria-labelledby="note-title">
+<section id="lab-notes" class="notebook" aria-labelledby="note-title">
 <div class="wrap note-inner">
  <div class="note-text">
  <div class="kicker" data-en="Lab notes">实验手记</div>
@@ -132,7 +118,7 @@
  <div class="bio">
   <div class="byline"><img src="zhiyu.webp" width="301" height="420" alt="张志宇" data-alt-en="Zhiyu Zhang" loading="lazy"><div><b data-en="Zhiyu Zhang">张志宇</b><span data-en="College of Life Sciences, UCAS">中国科学院大学 · 生命科学学院</span><a href="#life"><span data-en="Beyond the lab">实验室之外</span><svg><use href="#go"/></svg></a></div></div>
  <p data-en="As an undergraduate, I measured enzyme activity in a fungus before identifying it. Today I often start at the other end, with a protein sequence and a question about what the enzyme can do.">本科做秸秆降解研究时，我先看到真菌的酶活，再去查它是谁。现在做酶挖掘，顺序刚好倒过来。先拿到一条序列，再去验证它能催化什么反应。</p>
- <a class="cv plain" href="zhiyu-zhang-cn.pdf?v=261226r3" download="张志宇-科研简历.pdf"><svg><use href="#download"/></svg><span data-en="Academic CV · PDF">科研简历 · PDF</span></a>
+ <a class="cv plain" href="zhiyu-zhang-cn.pdf?v=261226v3" download="张志宇-科研简历.pdf"><svg><use href="#download"/></svg><span data-en="Academic CV · PDF">科研简历 · PDF</span></a>
  </div>
  <div class="timeline">
  <details open>
@@ -143,12 +129,12 @@
  <details open>
  <summary><span class="date" data-en="Sep 2024 – Jun 2027 (expected)">2024.09 — 2027.06（预计）</span><b data-en="University of Chinese Academy of Sciences">中国科学院大学</b><span class="job" data-en="College of Life Sciences · Master’s in Biology and Medicine">生命科学学院 · 生物与医药 · 工程硕士在读</span><i></i></summary>
  <div><p data-en="GPA 3.78/4.00. In my first year, I helped develop microfluidic models of atherosclerosis and lung tissue for drug screening and efficacy studies.">硕士 GPA 3.78 / 4.00。研一时，我参与动脉粥样硬化与肺组织微流控芯片模型的构建，探索体外模型在药物筛选与药效评价中的应用。</p>
- <p data-en="As a class Youth League committee member, I helped organize activities for our branch, which received the May Fourth Red Flag award.">我担任班级团支部组织委员，和同学们一起组织、主持活动。我们所在的团支部获评“五四红旗团支部”。</p></div>
+ <p data-en="I organized and hosted events for our class Youth League branch, which received the May Fourth Red Flag award.">我担任班级团支部组织委员，和同学们一起组织、主持活动。我们所在的团支部获评“五四红旗团支部”。</p></div>
  </details>
  <details>
  <summary><span class="date" data-en="Sep 2020 – Jun 2024">2020.09 — 2024.06</span><b data-en="Northeast Agricultural University">东北农业大学</b><span class="job" data-en="College of Life Sciences · Bachelor’s in Pharmaceutical Engineering">生命科学学院 · 制药工程 · 学士</span><i></i></summary>
  <div><p data-en="I led a team project on recombinant mouse FGF21 expression, purification and identification by Western blot. In a separate project, I identified a Penicillium isolate with endoglucanase activity through enzyme assays and ITS sequence analysis.">我担任小鼠 FGF21 重组表达与鉴定实验组长，带领小组完成蛋白表达、纯化与免疫印迹鉴定。在另一个课题中，我结合酶活测定与 ITS 序列分析，从秸秆降解真菌中鉴定出一株有内切葡聚糖酶活性的青霉属菌株。</p>
- <p data-en="I ranked 11th in a cohort of 55 and helped organize campus science and innovation competitions.">专业排名 11 / 55，曾任科创部委员，组织多项科创赛事。</p></div>
+ <p data-en="I ranked 11th out of 55 students in my major. I also helped organize campus science and innovation competitions.">专业排名 11 / 55，曾任科创部委员，组织多项科创赛事。</p></div>
  </details>
  </div>
  </div>
@@ -168,21 +154,21 @@
  <div class="record honors">
   <div class="archive">
    <h3 data-en="Honors &amp; awards">获奖记录</h3>
-   <p data-en="I received academic scholarships in both of my first two years at UCAS. As an undergraduate, I won English vocabulary prizes three years in a row.">在国科大，连续两年获得学业奖学金。本科期间，连续三年在英语词汇竞赛中获奖。</p>
+   <p data-en="I received academic scholarships in both of my first two years at UCAS. As an undergraduate, I won English vocabulary prizes three years in a row.">在国科大，我连续两年获得学业奖学金。本科时，我连续三年参加英语词汇竞赛并获奖。</p>
    <a href="merit.webp" class="folio" aria-haspopup="dialog">
     <span class="papers"><img loading="lazy" src="neau-2022.webp" width="1300" height="959" alt=""><img loading="lazy" src="merit.webp" width="1260" height="898" alt=""></span>
     <span class="folio-label"><span data-en="Browse 7 certificates">翻阅 7 张证书</span><svg aria-hidden="true"><use href="#go"/></svg></span>
    </a>
   </div>
   <ul class="register"><li><a href="https://bio.ucas.ac.cn/index.php/tzgg/76659-2025-5" target="_blank" rel="noopener noreferrer"><span class="year">2025</span><span class="award-title"><b data-en="First-Class Academic Scholarship, UCAS">中国科学院大学一等学业奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="University notice">查看公示</span><svg aria-hidden="true"><use href="#out"/></svg></span></a></li>
-<li><a href="merit.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Merit Student, UCAS">中国科学院大学三好学生</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
-<li><a href="service.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Outstanding Youth League Member, UCAS">中国科学院大学优秀共青团员</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="merit" href="merit.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Merit Student, UCAS">中国科学院大学三好学生</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="service" href="service.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Outstanding Youth League Member, UCAS">中国科学院大学优秀共青团员</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
 <li><a href="https://bio.ucas.ac.cn/index.php/tzgg/76437-2024-10" target="_blank" rel="noopener noreferrer"><span class="year">2024</span><span class="award-title"><b data-en="Second-Class Academic Scholarship, UCAS">中国科学院大学二等学业奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="University notice">查看公示</span><svg aria-hidden="true"><use href="#out"/></svg></span></a></li>
-<li><a href="neau-2023.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2022 – 2023</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU">东北农业大学“五好学生”称号及奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
-<li><a href="neau-2022.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2021 – 2022</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU">东北农业大学“五好学生”称号及奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
-<li><a href="vocab-2023.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2023.06</span><span class="award-title"><b data-en="3rd SFLEP VocabGo Cup">第三届“词达人杯”全国大学生英语词汇能力大赛</b><small data-en="Provincial Second Prize">省级二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
-<li><a href="naev-2022.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2022.05</span><span class="award-title"><b data-en="7th National Academic English Vocabulary Competition">第七届全国学术英语词汇竞赛</b><small data-en="Second Prize, Undergraduate Division">本科生组二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
-<li><a href="vocab-2021.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2021.05</span><span class="award-title"><b data-en="1st SFLEP VocabGo Cup">首届“词达人杯”全国大学生英语词汇能力大赛</b><small data-en="Provincial Second Prize">省级二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li></ul>
+<li><a data-slug="neau-2023" href="neau-2023.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2022 – 2023</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU">东北农业大学“五好学生”称号及奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="neau-2022" href="neau-2022.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2021 – 2022</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU">东北农业大学“五好学生”称号及奖学金</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="vocab-2023" href="vocab-2023.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2023.06</span><span class="award-title"><b data-en="3rd SFLEP VocabGo Cup National English Vocabulary Contest">第三届“词达人杯”全国大学生英语词汇能力大赛</b><small data-en="Provincial Second Prize">省级二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="naev-2022" href="naev-2022.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2022.05</span><span class="award-title"><b data-en="7th National Academic English Vocabulary Competition">第七届全国学术英语词汇竞赛</b><small data-en="Second Prize, Undergraduate Division">本科生组二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="vocab-2021" href="vocab-2021.webp" data-set="awards" aria-haspopup="dialog"><span class="year">2021.05</span><span class="award-title"><b data-en="1st SFLEP VocabGo Cup National English Vocabulary Contest">首届“词达人杯”全国大学生英语词汇能力大赛</b><small data-en="Provincial Second Prize">省级二等奖</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate">查看证书</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li></ul>
  </div>
  </div>
 </section>
@@ -190,35 +176,35 @@
  <div class="wrap">
   <div class="life-intro">
   <div class="sectionhead"><h2 id="life-title" data-en="Beyond the lab">实验室之外</h2><em lang="en">Beyond the Lab</em></div>
-  <p data-en="At UCAS, I helped run class games like Pictionary and Number Bomb. I’ve volunteered for campus cleanups and community events, joined sports days in Binzhou and spent many evenings out for a run.">在国科大，我和同学们一起组织过“你画我猜”和“数字炸弹”，也参加校园清扫和社区志愿服务。到了滨州，我去踏青、参加趣味运动会，还给春日活动当过志愿者。晚上有空，就穿上反光背心出去跑一跑。</p>
+  <p data-en="At UCAS, I helped organize class games like Pictionary and volunteered for campus cleanups and community events. In Binzhou, I joined a sports day and a spring outing, and volunteered at a spring event. On free evenings I lace up my running shoes and head out.">我和同学们一起组织过“你画我猜”和“数字炸弹”，也参加过校园清扫和社区志愿服务。到滨州后，我参加了踏青和趣味运动会，也为春日活动做过志愿服务。晚上有空，换上反光背心就能出门跑一圈。</p>
   </div>
-  <div class="album"><figure class="moment spring"><a href="spring.webp" data-set="photos" aria-haspopup="dialog">
+  <div class="album"><figure class="moment spring"><a data-slug="spring" href="spring.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="spring.webp" alt="春日里，研究院的队伍沿着跑道前行" data-alt-en="An institute outing on a tree-lined track" width="1050" height="788" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
- <span class="under"><b data-en="Spring in Binzhou">滨州的春天</b><span data-en="Out for a walk with the institute flag leading the way.">举着院旗，一起出发。</span></span>
+ <span class="under"><b data-en="Spring in Binzhou">滨州的春天</b><span data-en="Out for a walk with the institute flag leading the way.">院旗在前，一起出发。</span></span>
  </a></figure>
-<figure class="moment evening"><a href="evening.webp" data-set="photos" aria-haspopup="dialog">
- <span class="shot"><img src="evening.webp" alt="张志宇穿着红色反光背心夜跑时的自拍" data-alt-en="Zhiyu wearing a reflective vest on a night run" width="786" height="1050" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+<figure class="moment evening"><a data-slug="evening" href="evening.webp" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="evening.webp" alt="张志宇在夜跑时穿着红色反光背心" data-alt-en="Zhiyu wearing a reflective vest on a night run" width="786" height="1050" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
  <span class="under"><b data-en="Night runs">夜跑</b><span data-en="Earbuds in, reflective vest on.">戴上耳机，穿上反光背心。</span></span>
  </a></figure>
-<figure class="moment friends"><a href="friends.webp" data-set="photos" aria-haspopup="dialog">
+<figure class="moment friends"><a data-slug="friends" href="friends.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="friends.webp" alt="朋友们围坐在热气腾腾的火锅旁" data-alt-en="Friends gathered around a hot pot" width="1080" height="810" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
  <span class="under"><b data-en="Around the table">围炉</b><span data-en="One quick photo before we get back to the hot pot.">锅还热着，先挤进镜头。</span></span>
  </a></figure>
-<figure class="moment mirror"><a href="mirror.webp" data-set="photos" aria-haspopup="dialog">
+<figure class="moment mirror"><a data-slug="mirror" href="mirror.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="mirror.webp" alt="兼职时穿白色双排扣上衣的镜中自拍" data-alt-en="A mirror portrait in a white double-breasted work uniform" width="742" height="990" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
- <span class="under"><b data-en="On shift">兼职时光</b><span data-en="A double-breasted uniform in place of my lab coat.">平时穿白大褂，兼职时穿双排扣。</span></span>
+ <span class="under"><b data-en="On shift">兼职时光</b><span data-en="A double-breasted uniform in place of my lab coat.">白大褂换成了双排扣。</span></span>
  </a></figure>
-<figure class="moment training"><a href="training.webp" data-set="photos" aria-haspopup="dialog">
+<figure class="moment training"><a data-slug="training" href="training.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="training.webp" alt="张志宇在镜前记录手臂训练的变化" data-alt-en="Zhiyu documenting his strength training" width="930" height="668" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
  <span class="under"><b data-en="Strength training">力量训练</b><span data-en="A quick check on my progress.">偶尔也记录一下训练的成果。</span></span>
  </a></figure>
-<figure class="moment campus"><a href="campus.webp" data-set="photos" aria-haspopup="dialog">
+<figure class="moment campus"><a data-slug="campus" href="campus.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="campus.webp" alt="夜晚的校园里，七位同学在台阶上合影" data-alt-en="Seven students on the steps of a campus building at night" width="900" height="1201" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
  <span class="under"><b data-en="Evening at UCAS">国科大的夜晚</b><span data-en="One for the album, with the lights still on behind us.">楼里的灯还亮着，大家在台阶上留了张影。</span></span>
  </a></figure>
-<figure class="moment smile"><a href="smile.webp" data-set="photos" aria-haspopup="dialog">
+<figure class="moment smile"><a data-slug="smile" href="smile.webp" data-set="photos" aria-haspopup="dialog">
  <span class="shot"><img src="smile.webp" alt="张志宇抿着嘴，外套上有个黄色笑脸" data-alt-en="Zhiyu with a small yellow smiley on his jacket" width="786" height="1050" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
- <span class="under"><b data-en="Two faces">和笑脸合个影</b><span data-en="The little face on my jacket looks more relaxed than I do.">这一张，衣服上的笑脸比我自然。</span></span>
+ <span class="under"><b data-en="My jacket wins">和笑脸合个影</b><span data-en="The little face on my jacket looks more relaxed than I do.">这一张，衣服上的笑脸比我自然。</span></span>
  </a></figure></div>
  </div>
 </section>
@@ -227,7 +213,7 @@
 <div class="wrap">
 <div class="contact-main">
  <div><h2 data-en="Get in touch">联系我</h2><p data-en="I welcome conversations about enzyme catalysis, microbial synthesis and fermentation scale-up.">欢迎和我聊聊酶催化、微生物合成与发酵放大。</p>
- <a class="cardlink" href="zhiyu-zhang.vcf" download="Zhiyu-Zhang.vcf"><svg><use href="#download"/></svg><span data-en="Save contact">保存电子名片</span></a></div>
+ <a class="cardlink" href="zhiyu-zhang.vcf" download="Zhiyu-Zhang.vcf"><svg><use href="#download"/></svg><span data-en="Save contact">保存电子名片</span></a><button type="button" class="cardlink share" hidden><svg><use href="#share"/></svg><span data-en="Share profile">分享主页</span></button><span role="status" class="share-status"></span></div>
  <div class="email">
  <a href="mailto:2795556454@qq.com">2795556454@qq.com</a>
  <button id="copy-mail" aria-label="复制邮箱"><svg><use href="#copy"/></svg></button>
@@ -247,9 +233,10 @@
  <div class="light-room">
  <div class="viewer-top"><span class="count"></span><button class="magnify" type="button" aria-pressed="false" aria-label="放大"><svg><use href="#zoom"/></svg></button><button class="dismiss" type="button" aria-label="关闭"><svg><use href="#plus"/></svg></button></div>
  <div class="mount"><img alt="" draggable="false"><span class="load-error" hidden></span></div>
+ <div class="film" role="group"></div>
  <div class="caption"><button class="prev" type="button" aria-label="上一张"><svg><use href="#go"/></svg></button><div aria-live="polite" aria-atomic="true"><h3 id="image-title"></h3><p id="image-note"></p></div><button class="forward" type="button" aria-label="下一张"><svg><use href="#go"/></svg></button></div>
  </div>
 </dialog>
-<script src="main.js?v=261226r3"></script>
+<script src="main.js?v=261226v3"></script>
 </body>
 </html>

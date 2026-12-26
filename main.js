@@ -14,62 +14,21 @@ const content={
     'I started with enzymes. How close are the proteins that catalyze consecutive steps? How would an enzyme from another source change the mix of products? Working with a fermenter brought a different question into focus.',
     '50 L','Scale-up is underway following multiple runs in 5 L and 10 L bioreactors.',
     'I detected astaxanthin in the liquid left after the cells were collected. Counting only the pigment inside the cells could underestimate the total. How it reached that liquid is an open question.'
-  ],next:'assembly'},
-  assembly:{image:'protein',zh:[
-    '两套支架，位置有多重要？',
-    '合成虾青素需要多种酶接连完成反应。我借鉴聚酮合酶中相邻模块彼此识别的方式，用蛋白支架把两对关键酶分别组织起来。',
-    '有一次，我保留两套支架，只调换它们在通路中的位置，产量就发生了变化。这促使我把复合物结构预测、荧光成像和产物定量放在一起，逐项比较不同组合。',
-    '3.14×','在另一组对照中，双支架组每克干菌体积累 12.55 mg 虾青素，无支架对照为 4.00 mg。',
-    '成像可以告诉我两种蛋白分布在哪里。至于中间产物是否真的在酶之间直接传递，还要考虑蛋白表达量和稳定性的影响。这是我想继续研究的多酶协作问题。'
-  ],en:[
-    'Does scaffold placement matter?',
-    'A sequence of enzymes makes astaxanthin. Inspired by the way neighboring modules of polyketide synthases recognize each other, I used protein scaffolds to organize two pairs of these enzymes.',
-    'When I switched the positions of the same two scaffolds, production changed. I compared predicted structures and fluorescence images alongside the quantities of pigment formed.',
-    '3.14×','In a separate comparison, the dual-scaffold strain accumulated 12.55 mg per gram of dry cells versus 4.00 mg in the scaffold-free control.',
-    'Fluorescence shows where proteins are located. To establish direct transfer of intermediates, I would also need to account for differences in protein abundance and stability.'
-  ],next:'enzyme'},
-  enzyme:{image:'pigment',zh:[
-    '同一种酶名，不同的产物谱',
-    '数据库里，很多蛋白都被标为 β-胡萝卜素羟化酶（CrtZ）。我用 Foldseek 检索相似结构，再结合序列比对和跨膜拓扑预测，选出两种候选酶。',
-    '为了单独考察酶来源的影响，我暂时拿掉支架，在相同背景下做同批复验。一种候选酶让每克干菌体的虾青素含量比原酶组提高了 23.09%。',
-    '88.97%','全反式虾青素峰面积占比由 75.55% 升至 88.97%，增加 13.42 个百分点。',
-    '我还用手性色谱鉴定出主产物为 (3S,3′S)-虾青素。全反式描述的是双键的几何构型，3S 和 3′S 指两个手性中心。两项分析回答的是不同问题。'
-  ],en:[
-    'One enzyme name, different products',
-    'Many proteins share the annotation β-carotene hydroxylase (CrtZ). I used Foldseek, sequence alignments and predicted membrane topology to narrow the list to two candidates.',
-    'To isolate the effect of enzyme origin, I compared the candidates with the original enzyme in a matched, scaffold-free background. One candidate increased astaxanthin per gram of dry cells by 23.09%.',
-    '88.97%','The all-trans astaxanthin peak area fraction rose from 75.55% to 88.97%, a gain of 13.42 percentage points.',
-    'Chiral HPLC identified the main product as (3S,3′S)-astaxanthin. The all-trans designation describes double-bond geometry. The two S descriptors refer to stereocenters. Each analysis answered a different question.'
-  ],next:'scale'},
-  scale:{image:'tank',zh:[
-    '从摇瓶走到发酵罐',
-    '为了了解细胞内的物质供应对虾青素积累有多大影响，我比较了六株工程菌的 NAD(P)H 水平，并考察了前体和辅酶供给对产量的影响。',
-    '在双支架菌株的基础上，我比较了代谢调控前后每升培养液中的虾青素含量。',
-    '+49.44%','强化前体与辅酶供给后，虾青素摇瓶滴度相对双支架单质粒对照的增幅。',
-    '进入 5 L、10 L 发酵罐后，我开始跟踪不同批次的生长与产物积累，也追查过菌株传代后产量下降的原因。如今课题推进到 50 L，我尤其关心的是摇瓶里看到的优势能否在更大规模下稳定重现。'
-  ],en:[
-    'From flasks to bioreactors',
-    'I measured NAD(P)H levels in six engineered strains and studied how the supply of precursors and cofactors affected astaxanthin accumulation.',
-    'Using the dual-scaffold strain as a starting point, I compared the amount of astaxanthin produced per liter before and after metabolic changes.',
-    '+49.44%','Increase in shake-flask titer relative to the single-plasmid dual-scaffold control after changes to precursor and cofactor supply.',
-    'In 5 L and 10 L reactors I tracked growth and pigment accumulation across runs. I also investigated a drop in production after serial passaging. As we move to 50 L, I want to know which gains from shake flasks will hold up at scale.'
-  ],next:'assembly'}
+  ]},
 };
 const chart=[
  {values:[12.20,10.07],max:14,zh:['虾青素滴度 · mg/L','按发酵液体积计算，单支架组每升多产 2.13 mg。'],en:['Astaxanthin titer · mg/L','The single-scaffold strain produced 2.13 mg more per liter.']},
  {values:[9.71,12.55],max:14,zh:['单位菌体干重虾青素含量 · mg/g DCW','按菌体干重计算，双支架组每克多积累 2.84 mg。'],en:['Astaxanthin content · mg/g dry cell weight','The dual-scaffold strain accumulated 2.84 mg more per gram.']},
  {values:[3.92,2.51],max:4.5,zh:['菌液光密度 · OD₆₀₀','单支架组菌液的光密度更高，两个组的生物量有差异。'],en:['Optical density · OD₆₀₀','The higher optical density of the single-scaffold culture indicates a difference in biomass.']}
 ];
-const menu=one('#menu'),nav=one('#nav'),detail=one('#detail'),langBtn=one('#language');
+const menu=one('#menu'),nav=one('#nav'),detail=one('#detail');
 const localizable=all('[data-en]').map(el=>[el,el.innerHTML]);
 const labels=[
  [one('.prev'),'上一张','Previous image'],[one('.forward'),'下一张','Next image'],
  [one('.dismiss'),'关闭','Close'],[one('.magnify'),'放大','Zoom in'],
  [nav,'主导航','Main navigation'],[menu,'菜单','Menu'],[one('#copy-mail'),'复制邮箱','Copy email address'],
  [one('.close'),'关闭','Close'],[one('.switches'),'切换实验比较指标','Compare measurements'],
- [one('.cover.protein'),'蛋白质结构示意','Protein structure illustration'],
- [one('.cover.pigment'),'类胡萝卜素溶液示意','Carotenoid solutions illustration'],
- [one('.cover.tank'),'发酵罐结构示意','Bioreactor illustration']
+ [one('.film'),'图像缩略图','Image thumbnails']
 ];
 let lang='zh',current=0,copyTimer;
 const say=(zh,en)=>lang==='zh'?zh:en;
@@ -91,13 +50,13 @@ function translate(target){
  lang=target;
  document.documentElement.lang=say('zh-CN','en');
  document.title=say('张志宇 Zhiyu Zhang · 合成生物学与代谢工程','Zhiyu Zhang · Synthetic Biology & Metabolic Engineering');
- langBtn.setAttribute('aria-label',say('Switch to English','切换为中文'));
+ all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  one('.microbe').alt=say('虾青素细胞工厂概念图，一株橙红色的大肠杆菌','Conceptual illustration of an orange-red E. coli cell');
  all('[data-alt-en]').forEach(e=>{e.dataset.altZh=e.dataset.altZh||e.alt;e.alt=say(e.dataset.altZh,e.dataset.altEn)});
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226r3','zhiyu-zhang-en.pdf?v=261226r3');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226v3','zhiyu-zhang-en.pdf?v=261226v3');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';
@@ -110,8 +69,8 @@ function story(key){
  area.innerHTML='<h2 id="dialog-title"></h2><p></p><p></p><div class="fact"><strong></strong><span></span></div><p></p><button type="button" class="next"></button>';
  all('h2,p,strong,span',area).forEach((e,i)=>e.textContent=body[i]);
  const next=one('.next',area);
- next.textContent=say('接着读 · ','Next · ')+one('[data-key="'+data.next+'"] .studyname').textContent;
- next.onclick=()=>story(data.next);
+ next.textContent=say('查看研究工作','Explore the research');
+ next.onclick=()=>{detail.close();location.hash='research';one('#research').scrollIntoView({block:'start'})};
  if(!detail.open)detail.showModal();
  detail.scrollTop=0;one('.close').focus({preventScroll:true});
 }
@@ -120,26 +79,97 @@ let queued=false;
 function updateNav(){
  queued=false;
  let id='#home';
+ const complete=Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)));one('.reading').style.transform='scaleX('+complete+')';
  const y=one('#mast').getBoundingClientRect().bottom+Math.min(innerHeight*.24,180);
  anchors.forEach(([a,section])=>{if(section.getBoundingClientRect().top<=y)id=a.hash});
  anchors.forEach(([a])=>{
    a.classList.toggle('active',a.hash===id);
-   if(a.hash===id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+   if(a.hash===id){a.setAttribute('aria-current','location');const line=one('#nav-line');line.style.transform='translateX('+a.offsetLeft+'px)';line.style.width=a.offsetWidth+'px'}else a.removeAttribute('aria-current');
  });
 }
-menu.onclick=()=>setMenu(!nav.classList.contains('open'));
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+menu.onclick=()=>{
+  const opening=!nav.classList.contains('open');
+  setMenu(opening);
+  if(opening)one('a',nav).focus({preventScroll:true})
+};
+document.addEventListener('focusin',e=>{if(!menu.contains(e.target)&&!nav.contains(e.target))setMenu(false)});
 document.addEventListener('click',e=>{if(!menu.contains(e.target))setMenu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){setMenu(false);menu.focus()}});
 window.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(updateNav)}},{passive:true});
 window.addEventListener('resize',()=>{if(innerWidth>805)setMenu(false);updateNav()});
-langBtn.onclick=()=>{
- const anchor=anchors.find(([el])=>el.getAttribute('aria-current'));
- const pin=all('section,details,.record,article,.moment,footer').filter(x=>{const r=x.getBoundingClientRect();return r.height>0&&r.top<innerHeight*.35&&r.bottom>innerHeight*.35}).at(-1)||anchor[1];
+function changeLanguage(next){
+ if(next===lang)return;
+ const offset=one('#mast').getBoundingClientRect().bottom;
+ const header=all('section,footer').find(x=>Math.abs(x.getBoundingClientRect().top-offset)<8);
+ const pin=header||all('section,footer,.note-text,.topic,details,.record,.register li,.moment,.life-intro,p,summary,.data-view').filter(el=>{
+  const r=el.getBoundingClientRect();return r.width&&r.top<=offset+80&&r.bottom>=offset+80;
+ }).at(-1)||anchors.find(([el])=>el.getAttribute('aria-current'))?.[1]||one('#home');
  const top=pin.getBoundingClientRect().top;
- const en=lang==='zh';translate(en?'en':'zh');
+ const begin=scrollY<10;
+ translate(next);
  try{localStorage.setItem('zz-language',lang)}catch{}
- if(scrollY>10)window.scrollBy({top:pin.getBoundingClientRect().top-top,behavior:'instant'});
+ const move=()=>{
+  const target=scrollY+pin.getBoundingClientRect().top-top;
+  window.scrollTo({top:begin?0:target,behavior:'instant'});updateNav()
+ };
+ move();requestAnimationFrame(move)
+}
+all('[data-lang]').forEach(b=>b.onclick=()=>changeLanguage(b.dataset.lang));
+const subjects=all('.topic');
+function highlight(id){
+ all('[data-plate]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.plate===id)));
+ all('[data-caption]').forEach(s=>s.hidden=s.dataset.caption!==id);
+}
+function openTopic(topic,force){
+ const opening=force||!topic.open;
+ const old=topic.getBoundingClientRect().top;
+ subjects.forEach(el=>el.open=el===topic&&opening);
+ highlight(topic.id.slice(6));
+ const head=one('#mast').getBoundingClientRect().bottom;
+ if(opening){
+   const top=topic.getBoundingClientRect().top;
+   if(innerWidth<=805||top<head||top>innerHeight*.55){
+     const dest=scrollY+top-head-16;
+     if(top<head||Math.abs(top-old)>90)window.scrollTo({top:dest,behavior:'instant'});
+     else window.scrollTo({top:dest,behavior:reduceMotion.matches?'instant':'smooth'})
+   }
+ }
+ updateNav();
+}
+subjects.forEach(el=>one('summary',el).onclick=e=>{e.preventDefault();openTopic(el,false)});
+all('[data-plate]').forEach(btn=>btn.onclick=()=>openTopic(one('#topic-'+btn.dataset.plate),true));
+all('.timeline details').forEach(el=>el.addEventListener('toggle',updateNav));
+const book=one('.folio'),front=one('.papers img:last-child');
+let previewTimer;
+function preview(el){
+ clearTimeout(previewTimer);
+ if(!el){front.src=book.href;book.classList.remove('viewing');return}
+ previewTimer=setTimeout(()=>{front.src=el.href;book.classList.add('viewing')},95)
+}
+all('[data-set="awards"]').forEach(el=>{
+ el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')preview(el)});
+ el.addEventListener('focus',()=>preview(el));
+ el.addEventListener('blur',()=>preview(null));
+ el.addEventListener('pointerleave',()=>preview(null))
+});
+const shareButton=one('.share'),message=one('.share-status');
+shareButton.hidden=false;
+let shareTimer;
+shareButton.onclick=async()=>{
+ const url=location.protocol==='https:'?location.origin+'/':'https://realzzy1.github.io/';
+ try{
+   if(navigator.share){await navigator.share({title:document.title,url});return}
+   await navigator.clipboard.writeText(url);message.textContent=say('主页链接已复制','Profile link copied');
+ }catch(ex){
+   if(ex.name==='AbortError')return;
+   message.textContent=url;
+   const range=document.createRange();range.selectNodeContents(message);
+   getSelection().removeAllRanges();getSelection().addRange(range)
+ }
+ clearTimeout(shareTimer);shareTimer=setTimeout(()=>message.textContent='',5200)
 };
+
 all('[data-metric]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.metric)));
 all('[data-key]').forEach(b=>b.onclick=()=>story(b.dataset.key));
 one('.close').onclick=()=>detail.close();
@@ -158,58 +188,112 @@ one('#copy-mail').onclick=async()=>{
  msg.textContent=copied?say('邮箱已复制','Email copied'):say('邮箱已选中，请复制','Email selected. Copy to use it.');
  clearTimeout(copyTimer);copyTimer=setTimeout(()=>msg.textContent='',3200);
 };
-const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer);
+const smallLayout=matchMedia('(max-width:805px)');
+function orderAlbum(){
+  const dinner=one('.album .friends'),job=one('.album .mirror');
+  if(smallLayout.matches)job.after(dinner);
+  else job.before(dinner);
+}
+orderAlbum();
+smallLayout.addEventListener('change',orderAlbum);
+const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer),film=one('.film');
 const leaf=one('img',mount),fail=one('.load-error',mount);
-let group=[],page=0,zoomed=false,swipe=null;
+let group=[],page=0,zoomed=false,swipe=null,returnTo=null,ignoreUntil=0;
 function zoom(enable){
   zoomed=enable;
   mag.setAttribute('aria-pressed',String(enable));
   mag.setAttribute('aria-label',enable?say('还原','Fit to screen'):say('放大','Zoom in'));
   mount.classList.toggle('enlarged',enable);
   if(enable){
-    const wide=leaf.naturalWidth/leaf.naturalHeight>mount.clientWidth/mount.clientHeight;
-    const fit=wide?mount.clientWidth:mount.clientHeight*leaf.naturalWidth/leaf.naturalHeight;
-    leaf.style.width=Math.ceil(Math.max(1.6*fit,Math.min(leaf.naturalWidth,fit*2.6)))+'px'
+    const fit=Math.min(mount.clientWidth,mount.clientHeight*leaf.naturalWidth/leaf.naturalHeight);
+    leaf.style.width=Math.ceil(Math.max(1.55*fit,Math.min(leaf.naturalWidth,fit*2.5)))+'px'
   }else leaf.style.removeProperty('width');
   mount.scrollTo(Math.max(0,(mount.scrollWidth-mount.clientWidth)/2),Math.max(0,(mount.scrollHeight-mount.clientHeight)/2))
 }
-function showImage(idx){
-  page=(idx+group.length)%group.length;
-  const item=group[page],certificate=item.dataset.set==='awards';
-  const title=one('b',item).textContent;
-  const line=certificate?[one('.year',item).textContent,one('small',item)?.textContent].filter(Boolean).join(' · '):one('.under span',item).textContent;
-  one('#image-title').textContent=title;
-  one('#image-note').textContent=line;
-  one('.count',viewer).textContent=(certificate?say('证书','Certificates'):say('生活相册','Photo album'))+'　'+String(page+1).padStart(2,'0')+' / '+String(group.length).padStart(2,'0');
-  leaf.alt=certificate?title+' · '+line:one('img',item).alt;
-  mag.disabled=true;fail.hidden=true;leaf.hidden=false;
-  zoom(false);
-  leaf.onload=()=>{mag.disabled=false};
-  leaf.onerror=()=>{fail.textContent=say('暂时无法加载这张图片。','This image could not be loaded.');fail.hidden=false;leaf.hidden=true};
-  leaf.src=item.getAttribute('href');
+function photoHash(item){
+ return '#'+(item.dataset.set==='awards'?'recognition':'life')+'/'+item.dataset.slug
 }
-function openViewer(item){
-  group=all('[data-set]').filter(el=>el.dataset.set===item.dataset.set);
-  showImage(group.indexOf(item));
-  viewer.showModal();
-  one('.dismiss',viewer).focus({preventScroll:true});
+all('[data-set]').forEach((a,i)=>{if(!a.dataset.slug)a.dataset.slug='view-'+i});
+function showImage(idx,record=true){
+ page=(idx+group.length)%group.length;
+ const item=group[page],certificate=item.dataset.set==='awards';
+ const title=one('b',item).textContent;
+ const line=certificate?[one('.year',item).textContent,one('small',item)?.textContent].filter(Boolean).join(' · '):one('.under span',item).textContent;
+ one('#image-title').textContent=title;
+ one('#image-note').textContent=line;
+ one('.count',viewer).textContent=(certificate?say('证书','Certificates'):say('生活相册','Photo album'))+'　'+String(page+1).padStart(2,'0')+' / '+String(group.length).padStart(2,'0');
+ leaf.alt=certificate?title+' · '+line:one('img',item).alt;
+ mag.disabled=true;fail.hidden=true;leaf.hidden=false;
+ zoom(false);
+ mount.setAttribute('aria-busy','true');
+ leaf.onload=()=>{mag.disabled=false;mount.setAttribute('aria-busy','false')};
+ leaf.onerror=()=>{mount.setAttribute('aria-busy','false');fail.textContent=say('这张图片暂时无法加载。','This image could not be loaded.');fail.hidden=false;leaf.hidden=true};
+ leaf.src=item.getAttribute('href');
+ all('button',film).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===page)));
+ if(record&&location.protocol.startsWith('http'))history.replaceState(history.state,'',photoHash(item))
+}
+function openViewer(item,remember=true,source=item){
+ returnTo=source;
+ group=all('[data-set]').filter(el=>el.dataset.set===item.dataset.set);
+ film.replaceChildren();
+ group.forEach((el,i)=>{
+   const btn=document.createElement('button'),pic=new Image();
+   pic.src=el.getAttribute('href');pic.alt='';pic.decoding='async';
+   const label=[one('.year',el)?.textContent,one('b',el).textContent].filter(Boolean).join(' ');
+   btn.setAttribute('aria-label',(i+1)+' · '+label);
+   btn.title=label;btn.append(pic);btn.onclick=()=>showImage(i);film.append(btn)
+ });
+ showImage(group.indexOf(item),false);
+ if(remember&&location.protocol.startsWith('http'))history.pushState({portfolioViewer:true},'',photoHash(item));
+ if(!viewer.open)viewer.showModal();
+ one('.dismiss',viewer).focus({preventScroll:true})
+}
+function routeImage(){
+ if(!viewer.showModal)return;
+ const item=all('[data-set]').find(el=>photoHash(el)===location.hash);
+ if(item){
+   if(!viewer.open){
+     if(!history.state?.portfolioViewer)item.closest('section').scrollIntoView({behavior:'instant'});
+     openViewer(item,false);
+   }else if(group.includes(item)){showImage(group.indexOf(item),false)}
+   else openViewer(item,false)
+ }else if(viewer.open)viewer.close()
+}
+function dismiss(){
+ if(!viewer.open)return;
+ if(history.state?.portfolioViewer){history.back();return}
+ if(location.protocol.startsWith('http'))history.replaceState(null,'',location.hash.split('/')[0]);
+ viewer.close();
 }
 if(typeof viewer.showModal==='function'){
   all('[data-set],.folio').forEach(el=>el.addEventListener('click',e=>{
     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();
-    openViewer(el.classList.contains('folio')?one('[data-set="awards"]'):el)
+    openViewer(el.classList.contains('folio')?one('[data-set="awards"]'):el,true,el)
   }));
+  window.addEventListener('popstate',routeImage)
 }
 one('.prev',viewer).onclick=()=>showImage(page-1);
 one('.forward',viewer).onclick=()=>showImage(page+1);
-one('.dismiss',viewer).onclick=()=>viewer.close();
+one('.dismiss',viewer).onclick=dismiss;
 mag.onclick=()=>zoom(!zoomed);
-leaf.onclick=()=>{if(!mag.disabled)zoom(!zoomed)};
-viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===mount&&!zoomed)viewer.close()});
-viewer.addEventListener('close',()=>{zoom(false);swipe=null;leaf.removeAttribute('src')});
+leaf.onclick=()=>{if(!mag.disabled&&Date.now()>ignoreUntil)zoom(!zoomed)};
+viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===mount&&!zoomed)dismiss()});
+viewer.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
+viewer.addEventListener('close',()=>{
+ zoom(false);swipe=null;leaf.removeAttribute('src');
+ film.replaceChildren();if(returnTo)returnTo.focus({preventScroll:true});
+ returnTo=null;updateNav();
+});
 viewer.addEventListener('keydown',e=>{
-  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();showImage(page+(e.key==='ArrowLeft'?-1:1))}
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+ if(zoomed){
+   const delta={ArrowLeft:[-100,0],ArrowRight:[100,0],ArrowUp:[0,-100],ArrowDown:[0,100]}[e.key];
+   if(delta){e.preventDefault();mount.scrollBy(...delta)}
+ }else if(!['ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();showImage(e.key==='Home'?0:e.key==='End'?group.length-1:page+(e.key==='ArrowLeft'?-1:1));
+   if(film.contains(document.activeElement))film.children[page].focus({preventScroll:true})
+ }
 });
 mount.addEventListener('touchstart',e=>{
  const t=e.touches[0];swipe=e.touches.length===1&&!zoomed?{x:t.clientX,y:t.clientY}:null
@@ -217,7 +301,7 @@ mount.addEventListener('touchstart',e=>{
 mount.addEventListener('touchend',e=>{
  if(!swipe)return;
  const t=e.changedTouches[0],dx=t.clientX-swipe.x,dy=t.clientY-swipe.y;
- if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(dy))showImage(page+(dx<0?1:-1));
+ if(Math.abs(dx)>50&&Math.abs(dx)>1.6*Math.abs(dy)){showImage(page+(dx<0?1:-1));ignoreUntil=Date.now()+350}
  swipe=null
 },{passive:true});
 mount.addEventListener('touchcancel',()=>{swipe=null});
@@ -226,3 +310,5 @@ window.addEventListener('resize',()=>{if(viewer.open&&zoomed)zoom(false)});
 let saved='zh';
 try{if(localStorage.getItem('zz-language')==='en')saved='en'}catch{}
 translate(saved);
+
+routeImage();
