@@ -842,3 +842,42 @@ html.modal-open,html.modal-open body{overflow:hidden}
  .btn,.share-close,.magnify,.dismiss{border:1px solid ButtonText}
  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid Highlight}
 }
+
+/* English navigation and section titles */
+.bar .brand, .bottom .brand {font-weight:650}
+.bar nav[lang=en] a, .bar .mail[lang=en] {font-weight:550;letter-spacing:-.018em}
+.bar nav[lang=en] a {font-kerning:normal}
+#mast .actions .mail[lang=en]{gap:.62em}
+.hero .field,.note-text .field{font-size:clamp(.71rem,.94vw,.875rem);text-transform:uppercase;letter-spacing:.098em;line-height:1.53;color:#bb3614;font-weight:600}
+.hero .field .discipline{display:inline-block;text-wrap:balance}
+.hero .field .discipline span{white-space:nowrap}
+h2.editorial{font:570 clamp(2rem,3.65vw,3.8rem)/1.12 var(--sans);letter-spacing:-.055em;text-wrap:balance}
+h2.editorial i{font:italic 400 1.065em/1.02 "Baskerville","Iowan Old Style","Times New Roman",Times,serif;letter-spacing:-.048em;white-space:nowrap}
+#recognition h3[lang=en]{font-size:clamp(1.05rem,1.58vw,1.55rem);font-weight:560;line-height:1.3;letter-spacing:-.035em}
+#life-title{white-space:nowrap}
+.contact-main .editorial i{color:#f2f1ef}
+@media (min-width:806px) and (max-width:1130px){
+ .hero .field{max-width:24rem;gap:.7rem}
+ .hero .field:before{width:1.6rem}
+ html:lang(en) .hero .field{font-size:.735rem}
+}
+@media(max-width:805px){
+ nav.open[lang=en] a{font-size:1.13rem;letter-spacing:-.025em}
+ h2.editorial{font-size:clamp(1.8rem,6.35vw,2.85rem)}
+ .hero .field,.note-text .field{font-size:clamp(.705rem,2.45vw,.815rem);letter-spacing:.08em}
+ .hero .field:before{width:1.35rem}
+}
+@media(max-width:540px){
+ .hero .field{gap:.74rem}
+ .hero .field .discipline{max-width:16rem}
+ h2.editorial{font-size:clamp(1.91rem,8vw,2.4rem)}
+ #journey-title,#recognition-title{font-size:clamp(1.6rem,7.23vw,2.2rem)}
+ html:lang(en) #name em{font-size:clamp(2.88rem,14.95vw,4.7rem)}
+}
+@media(max-width:365px){
+ .hero .field,.note-text .field{font-size:.69rem;letter-spacing:.068em}
+ #journey-title,#recognition-title{font-size:7.25vw}
+}
+@media print{
+ h2.editorial{font-size:18pt}
+}

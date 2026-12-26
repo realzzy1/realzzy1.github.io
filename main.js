@@ -49,14 +49,17 @@ function setMenu(open){
 function translate(target){
  lang=target;
  document.documentElement.lang=say('zh-CN','en');
- document.title=say('张志宇 Zhiyu Zhang · 合成生物学与代谢工程','Zhiyu Zhang · Synthetic Biology & Metabolic Engineering');
+ all('[data-hint]').forEach(el=>{
+   if(lang==='zh')el.title=el.dataset.hint;
+   else el.removeAttribute('title')
+ });
  all('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
  one('.microbe').alt=say('虾青素细胞工厂概念图，一株橙红色的大肠杆菌','Conceptual illustration of an orange-red E. coli cell');
  all('[data-alt-en]').forEach(e=>{e.dataset.altZh=e.dataset.altZh||e.alt;e.alt=say(e.dataset.altZh,e.dataset.altEn)});
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226v32','zhiyu-zhang-en.pdf?v=261226v32');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226v33','zhiyu-zhang-en.pdf?v=261226v33');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';one('.share-status').textContent='';
