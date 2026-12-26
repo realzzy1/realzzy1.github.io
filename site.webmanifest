@@ -1,4 +1,7 @@
-{
+---
+layout: null
+---
+{% assign build = site.time | date: '%s' %}{
   "name": "Zhiyu Zhang — Synthetic Biology",
   "short_name": "Zhiyu Zhang",
   "lang": "en",
@@ -7,7 +10,7 @@
   "theme_color": "#ffffff",
   "background_color": "#ffffff",
   "icons": [
-    {"src":"icon.png", "sizes":"512x512", "type":"image/png"},
-    {"src":"apple-touch-icon.png", "sizes":"180x180", "type":"image/png"}
+    {"src":"icon.png?v={{ build }}", "sizes":"512x512", "type":"image/png"},
+    {"src":"apple-touch-icon.png?v={{ build }}", "sizes":"180x180", "type":"image/png"}
   ]
 }

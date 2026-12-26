@@ -1,0 +1,4 @@
+---
+layout: null
+---
+{% assign build = site.time | date: '%s' %}{"build":{{ build }},"revision":"{{ site.github.build_revision }}"}

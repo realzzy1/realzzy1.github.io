@@ -60,7 +60,7 @@ function translate(target){
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226v34','zhiyu-zhang-en.pdf?v=261226v34');
+   a.href=say('zhiyu-zhang-cn.pdf','zhiyu-zhang-en.pdf')+a.search;
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';one('.share-status').textContent='';
