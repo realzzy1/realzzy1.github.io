@@ -919,6 +919,16 @@ nav a:hover,.plain:hover,.record a:hover{color:#bb3513}
  76%{transform:translate(-.23%,.28%) scale(1.04) rotate(.2deg)}
 }
 html[data-motion=paused] .art.gentle-motion .microbe{animation-duration:8.4s!important;animation-play-state:paused}
+/* Give the two longer English labels room while keeping the numbers aligned. */
+@media screen and (max-width:1060px){
+ html:lang(en) .highlights{grid-template-columns:1.23fr 1.18fr .59fr}
+ html:lang(en) .highlights a:not(:last-child){padding-right:.22rem}
+ html:lang(en) .highlights small{text-wrap:balance}
+}
+@media screen and (min-width:806px) and (max-width:880px){
+ html:lang(en) .highlights b{font-size:.8rem}
+ html:lang(en) .highlights small{font-size:.72rem}
+}
 .motion-switch{position:absolute;right:clamp(18px,2.3vw,42px);bottom:1.15rem;width:44px;height:44px;display:grid;place-items:center;color:#302a27;border-radius:50%;touch-action:manipulation}
 .motion-switch[hidden]{display:none}
 .motion-switch::before,.motion-switch::after{content:"";grid-area:1/1}
