@@ -881,3 +881,25 @@ h2.editorial i{font:italic 400 1.065em/1.02 "Baskerville","Iowan Old Style","Tim
 @media print{
  h2.editorial{font-size:18pt}
 }
+
+/* Keep the previous section's breathing room when following a direct link. */
+#recognition{scroll-margin-top:clamp(1.25rem,2.7vw,2.45rem)}
+.hero .hot,.dark:hover{background:#cc3915}
+.hero .hot:hover{background:#b93413}
+nav a:hover,.plain:hover,.record a:hover{color:#bb3513}
+#mast nav a:focus-visible{outline-offset:1px}
+.permalink{min-width:0}
+@media(max-width:540px){
+  .share-copy{flex-wrap:wrap;row-gap:0}
+  .share-copy .permalink{font-size:.89rem}
+  .share-copy .copy-url{margin-left:auto}
+}
+@media(max-width:805px){
+  #mast nav.open a.active{color:#bb3513}
+  #language button{min-width:2.5rem}
+}
+@media(max-width:365px){
+  #language button{min-width:2.13rem}
+  .brand{font-size:1rem}
+  .brand img{width:1.88rem}
+}

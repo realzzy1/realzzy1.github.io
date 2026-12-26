@@ -48,6 +48,7 @@ function setMenu(open){
 }
 function translate(target){
  lang=target;
+ updateAddress();
  document.documentElement.lang=say('zh-CN','en');
  all('[data-hint]').forEach(el=>{
    if(lang==='zh')el.title=el.dataset.hint;
@@ -59,7 +60,7 @@ function translate(target){
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226v33','zhiyu-zhang-en.pdf?v=261226v33');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226v34','zhiyu-zhang-en.pdf?v=261226v34');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';one('.share-status').textContent='';
@@ -132,7 +133,7 @@ window.addEventListener('resize',()=>{if(innerWidth>805)setMenu(false);updateNav
 function changeLanguage(next){
  if(next===lang)return;
  const offset=one('#mast').getBoundingClientRect().bottom;
- const header=all('section,footer').find(x=>Math.abs(x.getBoundingClientRect().top-offset)<8);
+ const header=all('section,footer').find(x=>Math.abs(x.getBoundingClientRect().top-offset)<42);
  const nearby=all('section,footer,.note-text,.topic,details,.record,.register li,.moment,.life-intro,p,summary,.data-view').filter(el=>{
   const r=el.getBoundingClientRect();return r.width&&r.top<=offset+80&&r.bottom>=offset+80;
  });
@@ -140,6 +141,12 @@ function changeLanguage(next){
  const top=pin.getBoundingClientRect().top;
  const begin=scrollY<10;
  translate(next);
+ if(location.protocol.startsWith('http')){
+   const here=new URL(location.href);
+   if(next==='en')here.searchParams.set('lang','en');
+   else here.searchParams.delete('lang');
+   history.replaceState(history.state,'',here.href)
+ }
  try{localStorage.setItem('zz-language',lang)}catch{}
  const move=()=>{
   const target=scrollY+pin.getBoundingClientRect().top-top;
@@ -188,10 +195,15 @@ all('[data-set="awards"]').forEach(el=>{
  el.addEventListener('pointerleave',()=>preview(null))
 });
 const shareButton=one('.share'),card=one('#share-pane'),permalink=one('.permalink'),systemShare=one('.send-card');
-const publicURL=location.protocol==='https:'?location.origin+'/':'https://realzzy1.github.io/';
+const baseURL=location.protocol==='https:'?location.origin+'/':'https://realzzy1.github.io/';
+let publicURL=baseURL;
+function updateAddress(){
+ publicURL=baseURL+(lang==='en'?'?lang=en':'');
+ permalink.href=publicURL;
+ permalink.textContent=publicURL.replace('https://','').replace(/\/$/,'');
+}
 const message=one('.copied',card);
-permalink.href=publicURL;
-permalink.textContent=publicURL.replace('https://','').replace(/\/$/,'');
+
 shareButton.hidden=false;
 systemShare.hidden=typeof navigator.share!=='function';
 function closeCard(){
@@ -371,6 +383,7 @@ window.addEventListener('resize',()=>{if(viewer.open&&zoomed)zoom(false)});
 
 let saved='zh';
 try{if(localStorage.getItem('zz-language')==='en')saved='en'}catch{}
-translate(saved);
+const requested=new URLSearchParams(location.search).get('lang');
+translate(requested==='en'||requested==='zh'?requested:saved);
 
 routeImage();
