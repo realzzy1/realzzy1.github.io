@@ -56,12 +56,40 @@ function translate(target){
  localizable.forEach(([e,zh])=>e.innerHTML=say(zh,e.dataset.en));
  labels.forEach(([e,zh,en])=>e.setAttribute('aria-label',say(zh,en)));
  all('.cv').forEach(a=>{
-   a.href=say('zhiyu-zhang-cn.pdf?v=261226v31','zhiyu-zhang-en.pdf?v=261226v31');
+   a.href=say('zhiyu-zhang-cn.pdf?v=261226v32','zhiyu-zhang-en.pdf?v=261226v32');
    a.download=say('张志宇-科研简历.pdf','Zhiyu-Zhang-CV.pdf');
  });
  one('.email span').textContent='';one('.share-status').textContent='';
  draw(current);updateNav();
 }
+function showPanel(panel,opener){
+ if(typeof panel.showModal==='function'){
+   panel.showModal()
+ }else{
+   panel.classList.add('legacy');
+   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+   panel.setAttribute('open','');
+   panel.onkeydown=e=>{
+    if(e.key==='Escape'){e.preventDefault();hidePanel(panel);return}
+    if(e.key!=='Tab')return;
+    const links=all('a[href],button:not([disabled]),input',panel).filter(el=>el.getClientRects().length);
+    const first=links[0],last=links[links.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+   }
+ }
+ panel.scrollTop=0;
+ document.documentElement.classList.add('modal-open');
+ panel.onclose=()=>{
+   document.documentElement.classList.remove('modal-open');
+   if(opener)opener.focus({preventScroll:true})
+ }
+}
+function hidePanel(panel){
+ if(panel.close)panel.close();
+ else{panel.removeAttribute('open');panel.onclose()}
+}
+
 function story(key){
  const data=content[key],body=data[lang],stage=one('.stage'),area=one('.story-copy');
  stage.className='stage '+data.image;
@@ -71,7 +99,7 @@ function story(key){
  const next=one('.next',area);
  next.textContent=say('查看研究工作','Explore the research');
  next.onclick=()=>{closeStory();location.hash='research';one('#research').scrollIntoView({block:'start'})};
- if(!detail.open){if(detail.showModal)detail.showModal();else detail.setAttribute('open','')}
+ if(!detail.open)showPanel(detail,one('[data-key]'))
  detail.scrollTop=0;one('.close').focus({preventScroll:true});
 }
 const anchors=all('nav a').filter(a=>a.hash!=='#contact').map(a=>[a,one(a.hash)]);
@@ -164,24 +192,29 @@ permalink.textContent=publicURL.replace('https://','').replace(/\/$/,'');
 shareButton.hidden=false;
 systemShare.hidden=typeof navigator.share!=='function';
 function closeCard(){
- if(card.close)card.close();else card.removeAttribute('open');
- shareButton.focus({preventScroll:true})
+ hidePanel(card)
 }
 shareButton.onclick=()=>{
  message.textContent='';
- if(card.showModal)card.showModal();else card.setAttribute('open','');
+ showPanel(card,shareButton);
  one('.share-close').focus({preventScroll:true})
 };
 one('.share-close').onclick=closeCard;
-card.addEventListener('click',e=>{if(e.target===card)closeCard()});
+card.addEventListener('click',e=>{if(e.target!==card)return;
+ const r=card.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeCard()});
 one('.copy-url').onclick=async()=>{
  try{
   await navigator.clipboard.writeText(publicURL);
   message.textContent=say('主页链接已复制','Profile link copied')
  }catch{
-  const sel=getSelection(),range=document.createRange();range.selectNodeContents(permalink);sel.removeAllRanges();sel.addRange(range);
-  try{if(document.execCommand('copy')){message.textContent=say('主页链接已复制','Profile link copied');return}}catch{}
-  message.textContent=say('链接已选中，可手动复制。','Link selected. Copy it to share.')
+  const field=document.createElement('input');
+  field.readOnly=true;field.value=publicURL;field.className='copy-field';
+  field.setAttribute('aria-label',say('完整主页链接','Full website address'));
+  message.textContent='';message.appendChild(field);field.focus({preventScroll:true});
+  field.select();field.setSelectionRange(0,field.value.length);
+  try{if(document.execCommand('copy')){message.textContent=say('主页链接已复制','Profile link copied');one('.copy-url').focus({preventScroll:true});return}}catch{}
+  message.append(say('已选中网址，请手动复制。','Copy the selected link.'))
  }
 };
 systemShare.onclick=async()=>{
@@ -191,7 +224,7 @@ systemShare.onclick=async()=>{
 
 all('[data-metric]').forEach(b=>b.onclick=()=>draw(Number(b.dataset.metric)));
 all('[data-key]').forEach(b=>b.onclick=()=>story(b.dataset.key));
-function closeStory(){if(detail.close)detail.close();else detail.removeAttribute('open')}
+function closeStory(){hidePanel(detail)}
 one('.close').onclick=closeStory;
 detail.addEventListener('click',e=>{if(e.target===detail)closeStory()});
 one('#copy-mail').onclick=async()=>{
@@ -199,7 +232,7 @@ one('#copy-mail').onclick=async()=>{
  let copied=false;
  try{await navigator.clipboard.writeText(mail);copied=true}catch{
    const field=document.createElement('textarea');
-   field.value=mail;field.style.cssText='position:fixed;opacity:0;left:0;top:0';field.readOnly=true;document.body.append(field);
+   field.value=mail;field.style.cssText='position:fixed;opacity:0;left:0;top:0;font-size:16px';field.readOnly=true;document.body.append(field);
    field.select();field.setSelectionRange(0,mail.length);
    try{copied=document.execCommand('copy')}catch{}
    field.remove();one('#copy-mail').focus({preventScroll:true});
@@ -215,7 +248,12 @@ function orderAlbum(){
   else job.before(dinner);
 }
 orderAlbum();
-if(smallLayout.addEventListener)smallLayout.addEventListener('change',orderAlbum);else smallLayout.addListener(orderAlbum);
+function rotateAlbum(){
+ const item=viewer.open&&group[page];
+ orderAlbum();
+ if(item&&item.dataset.set==='photos')openViewer(item,false,returnTo)
+}
+if(smallLayout.addEventListener)smallLayout.addEventListener('change',rotateAlbum);else smallLayout.addListener(rotateAlbum);
 const viewer=one('#viewer'), mount=one('.mount',viewer), mag=one('.magnify',viewer),film=one('.film');
 const leaf=one('img',mount),fail=one('.load-error',mount);
 let group=[],page=0,zoomed=false,swipe=null,returnTo=null,ignoreUntil=0;
@@ -265,7 +303,7 @@ function openViewer(item,remember=true,source=item){
  });
  showImage(group.indexOf(item),false);
  if(remember&&location.protocol.startsWith('http'))history.pushState({portfolioViewer:true},'',photoHash(item));
- if(!viewer.open)viewer.showModal();
+ if(!viewer.open){viewer.showModal();document.documentElement.classList.add('modal-open')}
  one('.dismiss',viewer).focus({preventScroll:true})
 }
 function routeImage(){
@@ -301,6 +339,7 @@ leaf.onclick=()=>{if(!mag.disabled&&Date.now()>ignoreUntil)zoom(!zoomed)};
 viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===mount&&!zoomed)dismiss()});
 viewer.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
 viewer.addEventListener('close',()=>{
+ document.documentElement.classList.remove('modal-open');
  zoom(false);swipe=null;leaf.removeAttribute('src');
  film.textContent="";if(returnTo)returnTo.focus({preventScroll:true});
  returnTo=null;updateNav();
