@@ -1036,7 +1036,7 @@ html:lang(en) .highlights b{letter-spacing:-.013em}
 #outputs .place figure,.archive p{margin-top:0}
 #outputs .record li>span:last-child{color:var(--accent);line-height:1.52}
 #journey .bio p{font-size:clamp(1.035rem,1.25vw,1.32rem);line-height:1.85}
-.byline img{filter:grayscale(1) contrast(1.08);background:#eee;object-fit:cover}
+.byline img{background:#eee;object-fit:cover}
 .timeline{padding-left:1.65rem;position:relative;border-top:none}
 .timeline:before,.timeline:after{content:"";position:absolute;top:2.36rem;left:.24rem;bottom:2.2rem;width:1px;background:#d5d5d2}
 .timeline:after{background:#c25233;transform:scaleY(var(--progress,0));transform-origin:top}
@@ -1124,7 +1124,6 @@ html[data-motion=paused] *,html[data-motion=paused] *:before,html[data-motion=pa
 }
 .highlights a:not(:last-child){padding-right:.4rem}
 #home .lead,.result span,.essay .context{ text-wrap:balance }
-.byline img{filter:url(#portrait-tone) brightness(1.08) contrast(1.04)}
 @media(max-width:805px){
  #home .lead{text-wrap:pretty}
  .result{margin-top:.55rem}
