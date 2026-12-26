@@ -81,7 +81,7 @@ function makeSpecimen(image) {
   function fiber(c,line,t) {
     const a=line.samples;
     for(const p of a) {
-      const theta=p.angle-line.omega*t;
+      const theta=p.angle-line.omega*(.91*t+.075*sin(.92*t));
       const wave=p.amplitude*(sin(theta)+.14*sin(theta*1.64+.3));
       p.px=p.x+p.nx*wave; p.py=p.y+p.ny*wave;
       p.r=p.thickness*(.51+.085*cos(theta));
@@ -132,8 +132,8 @@ function makeSpecimen(image) {
       if((z>.49)!==front)return;
       const u=t*(.44+.033*(i%7))+i*3.31;
       const v=t*.26+i*1.34;
-      const xx=x+23*sin(u)+9*cos(v)+px*(z*23-6);
-      const yy=y+17*cos(u*.82)+19*sin(v)+py*(z*16-3);
+      const xx=x+19*sin(u)+8*cos(v)+px*(z*22-6);
+      const yy=y+15*cos(u*.82)+16*sin(v)+py*(z*15-3);
       spot(c,amber,xx,yy,r*(1+.11*sin(v)),.52+.18*cos(u+.9)+.09*z);
     });
   }
@@ -142,62 +142,142 @@ function makeSpecimen(image) {
   // preserves the membrane texture. Highlights follow the changing surface normal.
   const cx=1134, cy=449, axis=-.64;
   const ca=cos(axis),sa=sin(axis);
+  // A pitched long axis and its perpendicular project onto the focal plane.
+  // All roots and the specimen pin use the same basis as the shell.
   function pose(t,px,py) {
-    const travel=16*sin(.91*t)+6*sin(1.53*t);
-    const depth=19*sin(.65*t-.42)+7*py;
-    const angle=.022*sin(1.04*t)+.009*sin(.56*t)-.009*px;
-    const scale=2260/(2260-depth);
-    const a=scale*cos(angle), b=scale*sin(angle);
-    const tx=cx+travel*ca+5*sin(.47*t)+px*12;
-    const ty=cy+travel*sa+10*sin(.68*t+.94)+py*8;
-    return {a,b,x:tx-a*cx+b*cy,y:ty-b*cx-a*cy,roll:.12*sin(.79*t)+.06*py};
+    const travel=13.4*sin(.73*t)+5.7*sin(1.18*t+.34);
+    const depth=22*sin(.49*t-.42)+8*py;
+    const angle=.021*sin(.77*t)+.011*sin(.43*t)-.008*px;
+    const pitch=.12*sin(.52*t+.24)+.038*sin(1.15*t)+.039*px;
+    const roll=.14*sin(.68*t)+.025*sin(1.23*t)+.06*py;
+    const scale=2320/(2320-depth);
+    const dx=cos(axis+angle),dy=sin(axis+angle),along=scale*cos(pitch);
+    const a=along*dx*ca+scale*dy*sa,b=along*dy*ca-scale*dx*sa;
+    const c=along*dx*sa-scale*dy*ca,d=along*dy*sa+scale*dx*ca;
+    const tx=cx+travel*ca+4.8*sin(.41*t)+px*10.5;
+    const ty=cy+travel*sa+8.7*sin(.56*t+.94)+py*7;
+    return {a,b,c,d,x:tx-a*cx-c*cy,y:ty-b*cx-d*cy,roll,pitch};
   }
+  const glints=Array.from({length:34},(_,i)=>({
+    s:336*sin(i*17.113)+49*cos(i*3.4),
+    phi:1.26*sin(1.617*i),radius:3+3.4*(1+sin(i*1.45))
+  }));
   function membrane(c,t,p) {
     c.save();
     c.translate(cx,cy); c.rotate(axis);
     // Pinpoints of reflected light at different depths, never a reaction pathway.
-    for(let i=0;i<38;i++){
-      const s=336*sin(i*17.113)+49*cos(i*3.4);
-      const phi=1.26*sin(1.617*i)+p.roll+.036*sin(t*.65+i);
+    for(let i=0;i<glints.length;i++){
+      const {s,phi:base,radius:r}=glints[i];
+      const phi=base+p.roll+.03*sin(t*.65+i);
       const z=cos(phi);
-      const x=s+5*sin(t*.68+i*3.1), y=119*sin(phi);
-      const f=.5+.5*cos(1.48*t+i*7.272+.65*sin(.39*t+i));
-      const r=3+3.4*(1+sin(i*1.45));
+      const x=s-118*z*Math.tan(p.pitch)+3.7*sin(t*.59+i*3.1), y=118*sin(phi);
+      const f=.5+.5*cos(1.17*t+i*7.272+.65*sin(.39*t+i));
       spot(c,light,x,y,r*2.35,(.09+.27*f*f)*z);
-      spot(c,white,x,y,r,(.12+.72*f*f*f)*z);
+      spot(c,white,x,y,r,(.12+.59*f*f*f)*z);
     }
     for(let i=0;i<3;i++) {
-      const u=.72*t+2.094*i;
-      const s=323*sin(u), n=-94+5*cos(u+.2);
-      c.save(); c.translate(s,n); c.scale(3.7,.85);
-      spot(c,white,0,0,32,.12+.16*cos(u)*cos(u)); c.restore();
+      const u=.48*t+2.094*i;
+      const s=323*sin(u)-61*Math.tan(p.pitch), n=120*sin(-.91+p.roll*.58+.056*cos(u+.2));
+      c.save(); c.translate(s,n); c.scale(3.8,.73);
+      spot(c,white,0,0,32,.12+.18*cos(u)*cos(u)); c.restore();
     }
     c.restore();
   }
   return function draw(c,t,px,py) {
     const body=pose(t,px,py);
-    plane(c,far,43*sin(.39*t+.3)-19*px,-12+11*cos(.5*t)-6*py,.049*sin(.45*t),1.055);
+    plane(c,far,36*sin(.34*t+.3)-19*px,-12+11*cos(.5*t)-6*py,.049*sin(.45*t),1.055);
     plane(c,distant,15*cos(.46*t)-9*px,-13+8*sin(.7*t)-4*py,0,1.06);
-    plane(c,small,31*sin(.65*t+.6)-12*px,19*cos(.55*t+.1)-9*py,.078*sin(.58*t),1+.038*sin(.73*t));
+    plane(c,small,26*sin(.55*t+.6)-12*px,19*cos(.55*t+.1)-9*py,.078*sin(.58*t),1+.038*sin(.73*t));
     suspension(c,t,px,py,false);
     c.save();
-    c.transform(body.a,body.b,-body.b,body.a,body.x,body.y);
+    c.transform(body.a,body.b,body.c,body.d,body.x,body.y);
     c.drawImage(cell.surface,cell.x,cell.y);
     for(const f of threads) fiber(c,f,t);
     membrane(c,t,body); c.restore();
-    plane(c,near,21+25*sin(.55*t)+16*px,16+19*cos(.67*t+.7)+10*py,.02*sin(.44*t),1.098);
+    plane(c,near,23+21*sin(.48*t)+15*px,16+19*cos(.67*t+.7)+10*py,.02*sin(.44*t),1.098);
     suspension(c,t,px,py,true);
     return body;
+  };
+}
+
+// Use the same decoded sprite as CSS. Never replace a new asset with old
+// frame coordinates when its intrinsic geometry no longer matches.
+function plateImage(surface) {
+  const value=getComputedStyle(surface).backgroundImage;
+  const url=value?.match(/^url\(["']?([^"']+)["']?\)$/);
+  if(!url)return null;
+  const image=new Image();
+  image.decoding='async';image.src=url[1];
+  return image;
+}
+
+// Each vial has a pinned, curved contact line. A damped pair of slosh
+// modes redistributes the surface symmetrically, preserving the fill level.
+// Only a narrow band of the liquid is resampled. Glass and labels stay fixed.
+function makeVials(surface){
+  const image=plateImage(surface);
+  if(!image)return null;
+  let layers;
+  const {sin,cos,floor,PI,exp}=Math;
+  const smooth=n=>n<0?0:n>1?1:n*n*(3-2*n);
+  function layer(cx,y,r) {
+    const w=r*2,h=82,x0=cx-r,y0=y-60;
+    const sheet=document.createElement('canvas');
+    sheet.width=w;sheet.height=h;
+    const c=sheet.getContext('2d');
+    c.drawImage(image,x0,y0,w,h,0,0,w,h);
+    const source=c.getImageData(0,0,w,h).data;
+    const result=c.createImageData(w,h),data=result.data;
+    const columns=Array.from({length:w},(_,i)=>{
+      const x=(i+.5-r)/r;
+      const pin=smooth((1-Math.abs(x))/.13);
+      const rim=60-9.6*(1-Math.sqrt(1-.9*x*x));
+      const mode=sin(PI*.5*x),harmonic=sin(PI*x*1.5);
+      return {pin,rim,mode,harmonic,glass:smooth((.86-Math.abs(x))/.18)};
+    });
+    const vertical=Float32Array.from({length:h},(_,j)=>smooth((j-3)/12)*smooth((h-j-4)/14));
+    return (ctx,phase,amount,alpha)=>{
+      const tilt=sin(phase)*amount;
+      const ripple=sin(phase*1.61+.35)*amount;
+      const ray=cos(phase-.12)*amount;
+      for(let i=0;i<w;i++){
+        const {pin,rim,mode,harmonic,glass}=columns[i];
+        const rise=pin*(5.4*mode*tilt+1.2*harmonic*ripple);
+        const refraction=glass*ray*1.12;
+        for(let j=4;j<h-4;j++){
+          const p=(j*w+i)*4;
+          // Outside the meniscus, liquid and glass blend back into the still.
+          const mix=vertical[j]*pin;
+          const u=i+refraction*vertical[j]*Math.min(1,(rim-j)*.046);
+          const v=j-rise*vertical[j];
+          const left=floor(u),top=floor(v),a=u-left,b=v-top;
+          const k=(top*w+left)*4,l=k+w*4;
+          const aa=(1-a)*(1-b),ab=a*(1-b),ba=(1-a)*b,bb=a*b;
+          const light=1+mix*(.028*mode*ray+.019*harmonic*tilt);
+          for(let ch=0;ch<3;ch++)
+            data[p+ch]=light*(source[k+ch]*aa+source[k+4+ch]*ab+source[l+ch]*ba+source[l+4+ch]*bb);
+          data[p+3]=255*mix;
+        }
+      }
+      c.putImageData(result,0,0);
+      ctx.globalAlpha=alpha;
+      ctx.drawImage(sheet,x0,y0);
+      ctx.globalAlpha=1;
+      return {tilt,ripple,ray};
+    };
+  }
+  return (ctx,index,phase,amount,alpha)=>{
+    if(!image.complete || image.naturalWidth!==1536 || image.naturalHeight!==1024)return;
+    layers??=[layer(591,484,81),layer(767,393,85),layer(950,307,85)];
+    return layers[index](ctx,phase,amount,alpha);
   };
 }
 
 // The tank is the right third of the original illustration. Only composite
 // inside the glass. All coordinates here are in that 512px-wide crop.
 function makeLiquid(surface) {
-  const url = getComputedStyle(surface).backgroundImage?.match(/^url\(["']?([^"']+)["']?\)$/);
-  if (!url) return null;
-  const src = new Image();
-  src.src = url[1];
+  const src=plateImage(surface);
+  if(!src)return null;
   let render;
   return (ctx,t,intensity,bottom)=>{
     if (!src.complete) return;
@@ -309,17 +389,25 @@ function liquidScene(src) {
     }
   }
   const ca=new Float32Array(320), sa=ca.slice(), drop=ca.slice();
-  const cross=new Float32Array(H), swirl=cross.slice();
+  const cross=new Float32Array(H),swirl=cross.slice();
+  const waveA=ramp(H,j=>sin(.064*(j+Y))),waveB=ramp(H,j=>cos(.064*(j+Y)));
+  const pulse=ramp(320,j=>1/(1+7*(j/280)**2));
+  const shear=ramp(W,x=>sin(arc[x]*.021));
   function fluid(t,bottom) {
-    const travel=83*t+5*sin(1.54*t);
+    const travel=75*t+4.7*sin(1.31*t)+3.6*sin(.47*t+.85);
+    const current=1+.114*sin(1.02*t+.36)+.076*sin(.71*t);
+    const dip=15.2+1.6*sin(.78*t)+.71*cos(2.17*t);
+    const orbitalPhase=t*.43+.051*sin(.73*t);
+    const wind=.72*sin(1.55*t),direction=sin(2.21*t);
+    const swell=sin(.63*t),slide=.67*sin(1.72*t);
     // Project a rotating disk. Faster flow near the shaft, a shallow vortex
     // and travelling waves on the periphery disturb the reflected light.
     for(let j=0;j<320;j++){
       const r=j/280;
       const wake=sin(j*.051-t*4.3);
-      const a=t*.44+(1-r)*.84+.13*sin(t*1.7-j*.019)+.024*wake;
+      const a=orbitalPhase+(1-r)*.94+.11*sin(t*1.6-j*.019)+.017*wake;
       ca[j]=cos(a);sa[j]=sin(a);
-      drop[j]=14/(1+7*r*r)-2.1+.82*wake;
+      drop[j]=dip*pulse[j]-2.16+.74*wake;
     }
     for(let j=0;j<H;j++){
       cross[j]=11*sin(j*.057-t*2.9)+6*cos(j*.109-t*2.3);
@@ -329,24 +417,28 @@ function liquidScene(src) {
       const wall=glass[x];
       if(!wall) continue;
       const dx=x-axis, span=reach[x], s=arc[x], shaft=rod[x];
-      const wave=4.2*sin(s*.029-t*3.22)+2.2*sin(s*.056-t*4.48+.64*sin(1.72*t))+
+      const wave=current*4.05*sin(s*.029-t*2.91+.26*swell)+2.06*sin(s*.056-t*4.13+slide)+
         1.0*sin(.103*s-7.4*t)+.62*cos(.162*s-8.7*t);
-      const crest=lip[x]+wave*(.36+.64*span)+1.8*sin(s*.016+t*2.3);
+      const crest=lip[x]+wave*(.34+.66*span)+1.46*sin(s*.016+t*1.86)+wind*shear[x];
       const rear=back[x]+span*(3.3*sin(s*.037+3.6*t)+1.6*sin(s*.079+t*5.2));
       const height=crest-rear;
       front[x]=crest;
-      const flow=s-travel;
+      const flow=s-travel+2.31*sin(s*.032-t*2.14);
       const fu=flow+5.7*sin(flow*.04+1.8*t)+1.8*cos(.089*s-6.1*t);
       const f=fu-326*floor(fu/326),fx=floor(f),fa=f-fx;
-      const grow=1+.105*sin(flow*.043+t*.67)+.066*cos(.085*flow-.6*t);
+      const grow=1+.095*sin(flow*.043+t*.67)+.064*cos(.085*flow-.6*t)+.041*sin(.018*s+1.26*t+.27*direction);
       const foamH=(.85+.17*span)*grow;
-      const shaftY=750+.21*wave-.008*(dx*dx);
+      const shaftY=749.5+.19*wave-.008*(dx*dx)+.54*(dip-15.2);
       const drift=8.5*sin(x*.029-t*2.54)+4*sin(x*.065-t*5.44)+2*sin(x*.124-t*9.1);
       const curl=13*sin(x*.021-1.94*t)+11*cos(x*.033+2.07*t);
       const skew=span*(1-shaft*.94);
       const start=Math.max(Y,Math.floor(rear-19));
-      const lighting=.985+.085*sin(.035*dx-1.4*t)+.08*cos(.074*dx-3.2*t);
+      const lighting=.978+.072*sin(.035*dx-1.37*t)+.066*cos(.074*dx-3.13*t)+.032*sin(.078*flow+1.43*t);
       const col=x*3;
+      const local=.041*x-3.78*t;
+      const plumeS=sin(local),plumeC=cos(local);
+      const vstep=span*560/height;
+      const nearShift=x-travel*1.19,farShift=x+47*t;
       for(let y=start;y<bottom;y++) {
         const j=y-Y, p=at(x,y), d=y-crest;
         let red,green,blue,alpha=wall;
@@ -355,11 +447,11 @@ function liquidScene(src) {
           const amount=smooth((y-rear+19)/33)*(1-shaft*smooth((shaftY-y)/7));
           if(amount===0) {dst[p+3]=0;continue;}
           alpha*=amount;
-          const z0=span*280*(2*(y-rear)/height-1);
+          const z0=vstep*(y-rear)-span*280;
           const rr0=Math.min(319,floor(sqrt(dx*dx+z0*z0)));
           const z=z0-drop[rr0]*6.8;
           const r=Math.min(319,floor(sqrt(dx*dx+z*z)));
-          const u=dx*ca[r]-z*sa[r]+cross[j]*.44;
+          const u=dx*ca[r]-z*sa[r]+cross[j]*.42;
           const v=dx*sa[r]+z*ca[r];
           const ripples=field[((y*2+drift)&255)*512+((x+travel*.74+cross[j])&511)];
           const ty=Math.min(47.9,Math.max(0,24+v*.054+drift*.47+4.2*ripples));
@@ -371,7 +463,7 @@ function liquidScene(src) {
           const broad=sin(dx*.028+z*.027-t*2.7+ripples);
           const flicker=sin(.072*u+.055*v+drift*.27)+.65*cos(.052*v+3.8*t);
           const light=shine*.69+11*broad+12*flicker+27*ripples+9*sat(z*.008);
-          const spec=Math.max(0,(light-31)*1.9);
+          const spec=Math.max(0,(light-30)*1.8);
           red=132+light*1.53+spec;
           green=39+light*.85+spec*.92;
           blue=20+light*.69+spec*.87;
@@ -383,12 +475,12 @@ function liquidScene(src) {
         } else {
           const row=(y+drift+curl*.56+t*27)&255;
           const row2=(y+curl-t*17+swirl[j]*.24)&255;
-          const plumes=field[row*512+((x-travel*1.24+cross[j])&511)]
-                   +field[row2*512+((x+54*t+swirl[j])&511)]*.65;
+          const plumes=field[row*512+((nearShift+cross[j])&511)]
+                   +field[row2*512+((farShift+swirl[j])&511)]*.67;
           const shine=skew*(plumes*27+Math.max(0,plumes-.38)*32
-            +6*sin(.064*y+.041*x-4.1*t));
+            +6*(waveA[j]*plumeC+waveB[j]*plumeS));
           const shallow=sat(1-(d-22)/30);
-          const light=shine*(1+.4*shallow)-shallow*10;
+          const light=shine*(1+.38*shallow)-shallow*10;
           red=bulk[col]+light;
           green=bulk[col+1]+light*.58;
           blue=bulk[col+2]+light*.21;
@@ -447,7 +539,7 @@ function liquidScene(src) {
       const theta=i*2.39996+t*(.40+.041*(i%5));
       const r=45+(i*121%209),z=r*cos(theta);
       const x=axis+r*sin(theta), y=731+.119*z+drop[r]+3.8*sin(.089*x-t*4.7+i);
-      if((abs(x-axis)<35 && y<749) || y>=front[floor(x)]-2)continue;
+      if(x<109 || x>=511 || (abs(x-axis)<35 && y<749) || y>=front[floor(x)]-2)continue;
       const a=.5+.5*sin(theta*5.5+i*4.53+sin(t*3.45+i)*1.5);
       const w=(4+i%11)*(.42+a),h=w*(.33+.14*cos(i*43.1));
       work.globalAlpha=a*a*sat((front[floor(x)]-y-1)/9)*.74*sat((abs(x-axis)-32)/10+sat((y-748)/5));
@@ -458,7 +550,7 @@ function liquidScene(src) {
   function impeller(t) {
     // Project pitched blades at four positions on the rotor. The near pair
     // passes over the hub, while the far pair is occluded by it.
-    const angle=3.62*t;
+    const angle=3.54*t+.14*sin(.86*t);
     const c=blades;
     c.clearRect(0,0,156,43);
     c.save();c.scale(.5,.5);c.translate(156,40);
@@ -495,12 +587,14 @@ function liquidScene(src) {
   function streams(t) {
     for(const b of bubbles){
       const age=(t/b.period+b.phase)%1;
-      const angle=b.angle+age*1.08+.055*sin(4.1*t+b.offset);
-      const radius=b.radial+22*sin(PI*age)+4*sin(19*age+b.offset);
+      // The radial flow carries bubbles out from the hub, then back
+      // toward the shaft higher up. Their wake drifts around the vessel.
+      const angle=b.angle+age*(1.29-.0017*b.radial)+.066*sin(3.7*t+b.offset)+.16*sin(.58*t+.2*b.offset);
+      const radius=b.radial+24*sin(PI*age)-7*age*age+4*sin(17*age+b.offset);
       const z=cos(angle), x=axis+radius*sin(angle)+3*sin(age*14+b.offset);
       if(x<111 || x>502)continue;
       const level=front[floor(x)]+24;
-      const y=954-(954-(lip[floor(x)]+28))*age+9*z+4*sin(b.offset+age*11);
+      const y=954-(954-(lip[floor(x)]+24))*(.89*age+.11*age*age)+9*z+3.6*sin(b.offset+age*11);
       const r=b.radius*(1+.34*age)*(.97+.12*z);
       const h=r*(.83+.1*sin(t*10+b.offset));
       const fade=sat((x-112)/16)*sat((505-x)/22)*(z<0?1-rod[floor(x)]:1);
@@ -519,8 +613,8 @@ function liquidScene(src) {
     work.save();
     work.beginPath();work.rect(109,0,402,H);work.clip();
     reflections(t);
-    impeller(t);
-    streams(t);
+    if(bottom>882)impeller(t);
+    if(bottom>745)streams(t);
     work.restore();
     ctx.globalAlpha=weight;
     ctx.drawImage(work.canvas,0,0,W,bottom-Y,1024,Y,W,bottom-Y);
@@ -533,11 +627,7 @@ function makePlate(surface) {
   canvas.setAttribute('aria-hidden','true');
   canvas.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    const noop = () => {};
-    noop.resize = noop;
-    return noop;
-  }
+  if (!ctx) throw Error('Canvas unavailable');
   surface.appendChild(canvas);
   const classes = surface.parentElement.classList;
   let scaleX, scaleY, ox, oy, strength, ready = false;
@@ -549,7 +639,7 @@ function makePlate(surface) {
       return;
     }
     const style = getComputedStyle(surface);
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(980000/(w*h)));
     const cw = Math.round(w*dpr), ch = Math.round(h*dpr);
     if (cw !== canvas.width) canvas.width = cw;
     if (ch !== canvas.height) canvas.height = ch;
@@ -606,23 +696,31 @@ function makePlate(surface) {
   }
 
   // Vial centres and the front edge of each meniscus in the source image.
-  const vials = [[590,485,630],[768,394,814],[949,306,998]];
+  const vials = [[591,484,630],[767,393,814],[950,307,998]];
+  const slosh=classes.contains('pigment')?makeVials(surface):null;
   function pigment(t) {
-    vials.forEach(([x,y,foot],i) => {
-      const p = (t-.8*i)/3.15;
-      if (p <= 0 || p >= 1) return;
-      const a = bell(p), u = -55+102*p;
-      const edge = y - .00185*u*u;
-      glow(x+u,edge-9,48,16,0,.38*a,warm);
-      glow(x+u,edge,33,3.8,-.0037*u,.89*a);
-      glow(x+u,427,15,232,0,.26*a);
-      glow(x+u-7,413,3.2,204,0,.21*a);
-      glow(x+u*.7,157,32,5,-.03,.49*a);
-      glow(x+u*.55,652,38,6,-.08,.46*a);
-      const v = bell((p-.1)/.9);
-      glow(foot+u*.22,695,28,9,.07,.56*v);
-      glow(foot+22+u*.36,735,83,9,.98,.36*v,warm);
-      glow(foot+40+u*.5,767,78,5,.17,.23*v,warm);
+    vials.forEach(([x,y,foot],i)=>{
+      const time=t-i*.24, p=time/(4.8-i*.24);
+      if(p<=0||p>=1)return;
+      const phase=time*(5.42-.39*i)+i*.42;
+      const op=clamp(time*3.8)*clamp((1-p)*6);
+      const amount=op*Math.exp(-.44*time);
+      const optics=slosh?.(ctx,i,phase,amount,strength*op);
+      const {tilt=0,ray=0}=optics||{};
+      const a=bell(p), u=-51+107*p+8*ray;
+      const edge=y-.00185*u*u+tilt*5.3*Math.sin(u*.019);
+      glow(x+u,edge-9,43,14,0,.28*a,warm);
+      glow(x+u,edge,29,3.4,-.0037*u+.07*tilt,.84*a);
+      glow(x+u,427,13,226,0,.19*a);
+      glow(x+u-6,413,3,197,0,.16*a);
+      glow(x+u*.7,157,32,5,-.03,.40*a);
+      // Reflected rays are displaced by surface slope and focus on the table.
+      const v=bell((p-.06)/.93);
+      const focus=foot+u*.16+10*ray;
+      glow(focus,652,25,5,-.05,.48*v);
+      glow(focus,695,29,8,.055+.13*tilt,.51*v,warm);
+      glow(focus+22+6*ray,734,75,9,.97-.14*tilt,.31*v,warm);
+      glow(focus+49,761+6*tilt,78,5,.15+.12*tilt,.22*v,warm);
     });
   }
 
@@ -644,43 +742,60 @@ function makePlate(surface) {
   return draw;
 }
 
+// One preference and clock for all artwork. Still images are the default
+// until the matching asset is decoded and its first frame is ready.
+const root=document.documentElement;
 const hero=document.querySelector('.art'), photo=hero?.querySelector('.microbe');
 const control=hero?.querySelector('.motion-switch');
-if(!photo || !control || !window.IntersectionObserver || !window.ResizeObserver ||
-   !window.Path2D || !window.requestAnimationFrame) return;
+const controls=[...new Set([control,...document.querySelectorAll('[data-motion-toggle]')].filter(Boolean))];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const precision=matchMedia('(hover:hover) and (pointer:fine)');
+const storageKey='zz-art-motion';
+function preference(){
+  if (reduce.matches || navigator.connection?.saveData) return false;
+  try {return localStorage.getItem(storageKey)!=='paused';} catch(_){return true;}
+}
+let play=preference();
+function announce(){
+  root.dataset.motion=play?'playing':'paused';
+  document.dispatchEvent(new CustomEvent('portfolio-motion',{detail:play}));
+}
+if(!window.IntersectionObserver || !window.ResizeObserver || !window.Path2D ||
+   !window.requestAnimationFrame) {play=false;announce();return;}
 const canvas=document.createElement('canvas');
 canvas.className='cell-motion';
 canvas.setAttribute('aria-hidden','true');
 const ctx=canvas.getContext('2d',{alpha:false});
-if(!ctx) return;
-const line=hero.querySelector('.leader'), pin=line.querySelectorAll('circle');
-const pointerLine=line.querySelector('path');
-const originalLine=pointerLine.getAttribute('d');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-const precision=matchMedia('(hover:hover) and (pointer:fine)');
-const storageKey='zz-art-motion';
-let play=!reduce.matches && !navigator.connection?.saveData;
-try { if(localStorage.getItem(storageKey)==='paused') play=false; } catch (_) {}
-let render=null, viewport=null, heroOn=false, broken=false;
+if(!ctx) {play=false;announce();return;}
+const line=hero?.querySelector('.leader'),pin=line?.querySelectorAll('circle')||[];
+const pointerLine=line?.querySelector('path');
+const originalLine=pointerLine?.getAttribute('d');
+let render=null, viewport=null, heroOn=false, broken=!photo||!control;
 let timer=0, previous=0, tick=0, seconds=0, px=0, py=0, aimX=0, aimY=0;
-const plates=[...document.querySelectorAll('.plates .cover>span,.topic .cover>span')].map(node=>({
-  node, continuous:node.parentElement.classList.contains('tank'), frame:node.closest('[data-plate],.topic'), draw:null, visible:false, t:0, active:false
-}));
+let cost=0,frames=0,load=0,slow=0,fast=0;
+const plates=[...document.querySelectorAll('.plates .cover>span,.topic .cover>span')].map(node=>{
+  const frame=node.closest('[data-plate],.topic');
+  const topic=frame.classList.contains('topic')?frame:
+    document.getElementById(frame.getAttribute('aria-controls') || 'topic-'+frame.dataset.plate);
+  return {node,frame,topic,continuous:node.parentElement.classList.contains('tank'),
+    draw:null,visible:false,t:0,active:false,failed:false,selected:false,lastPaint:-Infinity};
+});
 const label=()=>{
-  const en=document.documentElement.lang==='en';
+  const en=root.lang==='en';
   const name=play?(en?'Pause animations':'暂停动效'):(en?'Play animations':'播放动效');
-  control.title=name;
-  control.setAttribute('aria-label',name);
-  control.dataset.state=play?'playing':'paused';
+  for(const button of controls) {
+    button.title=name;
+    button.setAttribute('aria-label',name);
+    button.dataset.state=play?'playing':'paused';
+  }
 };
 function staticHero() {
-  hero.classList.remove('in-motion');
+  hero?.classList.remove('in-motion');
   for(const point of pin) point.removeAttribute('transform');
-  pointerLine.setAttribute('d',originalLine);
+  if(pointerLine)pointerLine.setAttribute('d',originalLine);
 }
 function failSafe() {
   broken=true;
-  control.hidden=true;
   staticHero();
 }
 function measure() {
@@ -698,9 +813,9 @@ function measure() {
   if(h!==canvas.height) canvas.height=h;
   canvas.style.webkitMaskImage=style.webkitMaskImage||style.maskImage;
   canvas.style.maskImage=style.maskImage||style.webkitMaskImage;
-  const r=line.getBoundingClientRect(), k=r.width/130;
+  const r=line?.getBoundingClientRect(), k=r?.width/130;
   let track=null;
-  if(k>0){
+  if(k>0 && pointerLine){
     const u=(r.left-box.left+7*k-left)/unit;
     const v=(r.top-box.top+7*k-top)/unit;
     const ax=Math.max(832,Math.min(1050,u));
@@ -732,8 +847,8 @@ function paint() {
   }
   if(track) {
     const {u,v,ax,ay,ratio}=track;
-    const x=(matrix.a*ax-matrix.b*ay+matrix.x-u)*ratio;
-    const y=(matrix.b*ax+matrix.a*ay+matrix.y-v)*ratio;
+    const x=(matrix.a*ax+matrix.c*ay+matrix.x-u)*ratio;
+    const y=(matrix.b*ax+matrix.d*ay+matrix.y-v)*ratio;
     const length=Math.max(1,Math.hypot(78-x,78-y));
     const sx=7+x+7*(78-x)/length,sy=7+y+7*(78-y)/length;
     for(const point of pin) point.setAttribute('transform','translate('+x.toFixed(2)+' '+y.toFixed(2)+')');
@@ -741,127 +856,178 @@ function paint() {
   }
   if(!hero.classList.contains('in-motion')) hero.classList.add('in-motion');
 }
-function init() {
-  if(render || broken || !photo.complete || !heroOn || !play || document.hidden) return;
-  if(photo.naturalWidth!==1672 || photo.naturalHeight!==941) {failSafe();return;}
+const unobscured=()=>play && !document.hidden && !root.classList.contains('modal-open');
+function init(){
+  if(render || broken || !photo.complete || !heroOn || !unobscured()) return;
+  if(photo.naturalWidth!==1672 || photo.naturalHeight!==941){failSafe();return;}
   try {
     render=makeSpecimen(photo);
     photo.after(canvas);
     measure();
     paint();
-  } catch (_) {failSafe();}
+  }catch(_){failSafe();}
 }
-function running() {
-  return play && !document.hidden && !document.documentElement.classList.contains('modal-open') &&
-    ((heroOn && render && !broken && viewport) || plates.some(p=>p.active && !p.failed && (p.continuous || p.t<4.8)));
-}
-function sync() {
-  if(!document.documentElement.classList.contains('modal-open')) init();
-  if(running()) {
-    if(!timer) { previous=0; tick=0; timer=requestAnimationFrame(frame); }
+const liveHero=()=>heroOn && render && !broken && viewport;
+const animating=p=>p.active && !p.failed && (p.continuous || p.t<4.8);
+const running=()=>unobscured() && (liveHero() || plates.some(animating));
+function sync(){
+  init();
+  if(running()){
+    if(!timer){previous=0;tick=0;timer=requestAnimationFrame(frame);}
   } else {
-    if(timer) cancelAnimationFrame(timer);
-    timer=0; previous=0;
+    if(timer)cancelAnimationFrame(timer);
+    timer=0;previous=0;
   }
+}
+// Use a rolling cost with hysteresis. A single expensive decode or a resize
+// does not permanently reduce the frame rate. Do not allocate a second clock.
+function adapt(elapsed) {
+  if(elapsed<=0 || elapsed>250)return;
+  cost=frames?cost*.89+elapsed*.11:Math.min(12,elapsed);
+  frames++;
+  if(frames<15)return;
+  slow=cost>(load?17:10)?slow+1:0;
+  fast=cost<(load===2?12:7)?fast+1:0;
+  if(slow>9){load=Math.min(2,load+1);slow=0;}
+  if(fast>60){load=Math.max(0,load-1);fast=0;}
+}
+function failure(p){
+  p.failed=true;p.active=false;
+  p.node.querySelector('canvas')?.remove();p.draw=null;
 }
 function frame(now){
   timer=0;
-  if(!running()) return;
-  const step=1000/(precision.matches && (heroOn || plates.some(p=>p.active && !p.continuous))?60:30);
+  if(!running())return;
+  const high=precision.matches && liveHero();
+  const fps=load===2?15:load===1?(high?30:20):high?60:30;
+  const step=1000/fps;
   if(now-tick<step-1.1){timer=requestAnimationFrame(frame);return;}
+  const start=performance.now();
   tick=now;
-  const dt=previous?Math.min(.065,(now-previous)*.001):0;
+  const dt=previous?Math.min(.09,(now-previous)*.001):0;
   previous=now;
-  if(heroOn && !broken && render && viewport) {
+  if(liveHero()){
     const weight=1-Math.exp(-dt*4.2);
-    px+=(aimX-px)*weight; py+=(aimY-py)*weight;
+    px+=(aimX-px)*weight;py+=(aimY-py)*weight;
     seconds+=dt;
-    try {paint();} catch(_) {failSafe();}
+    try {paint();}catch(_){failSafe();}
   }
-  for (const p of plates) {
-    if(!p.active || p.failed || (!p.continuous && p.t>=4.8)) continue;
+  for(const p of plates) {
+    if(!animating(p))continue;
     p.t=p.continuous?p.t+dt:Math.min(4.8,p.t+dt);
-    if(p.continuous && now-p.lastPaint<32) continue;
+    if(now-p.lastPaint<32 && (p.continuous || p.t<4.8))continue;
     p.lastPaint=now;
     try {p.draw(p.t,Math.min(1,p.t*3.5,p.continuous?1:(4.8-p.t)*3));}
-    catch (_) {p.failed=true;p.node.querySelector('canvas')?.remove();p.draw=null;}
+    catch(_){failure(p);}
   }
-  if(running()) timer=requestAnimationFrame(frame);
+  adapt(performance.now()-start);
+  if(running())timer=requestAnimationFrame(frame);
 }
-function updatePlate(p,replay=false) {
-  const on=!p.failed && p.visible && play && (p.frame.open===true || p.frame.getAttribute('aria-pressed')==='true');
-  if(on && (!p.active || replay)) {
-    if(!p.draw) p.draw=makePlate(p.node);
-    p.draw.resize();
-    p.t=0;p.lastPaint=-Infinity;
-  } else if(!on && p.active && p.draw) p.draw(0,0);
+function updatePlate(p,replay=false,reset=false){
+  if(p.failed)return;
+  const selected=p.topic?.open!==false &&
+    (p.frame.open===true || p.frame.getAttribute('aria-pressed')==='true');
+  const on=p.visible && selected && play;
+  try {
+    if(!selected || reset || replay) {
+      if(p.draw && p.t>0)p.draw(0,0);
+      p.t=0;p.lastPaint=-Infinity;
+    }
+    if(on && (!p.active || replay)){
+      if(!p.draw)p.draw=makePlate(p.node);
+      else p.draw.resize();
+      if(!p.continuous && p.t>=4.8)p.t=0;
+      p.lastPaint=-Infinity;
+    }
+  }catch(_){failure(p);return;}
+  p.selected=selected;
   p.active=on;
 }
-function setMotion(on,reset=false) {
+function setMotion(on,reset=false){
+  const changed=on!==play;
   play=on;
   label();
-  if(reset && !on) staticHero();
-  for (const p of plates) updatePlate(p);
+  if(reset && !on)staticHero();
+  for(const p of plates)updatePlate(p,false,reset && !on);
+  if(changed)announce();
   sync();
 }
-control.addEventListener('click',()=>{
-  setMotion(!play);
-  try {localStorage.setItem(storageKey,play?'playing':'paused');} catch (_) {}
-});
-const preference=()=>setMotion(!reduce.matches && !navigator.connection?.saveData &&
-  (()=>{try{return localStorage.getItem(storageKey)!=='paused';}catch(_){return true;}})(),true);
-if(reduce.addEventListener) reduce.addEventListener('change',preference);
-else reduce.addListener(preference);
+for(const button of controls){
+  button.hidden=false;
+  button.addEventListener('click',()=>{
+    setMotion(!play);
+    try{localStorage.setItem(storageKey,play?'playing':'paused');}catch(_){}
+  });
+}
+const changed=()=>setMotion(preference(),true);
+if(reduce.addEventListener)reduce.addEventListener('change',changed);
+else reduce.addListener(changed);
+navigator.connection?.addEventListener?.('change',changed);
+window.addEventListener('storage',e=>{if(e.key===storageKey)changed();});
 const tabs=new MutationObserver(()=>{
-  for(const p of plates) updatePlate(p);
+  for(const p of plates)updatePlate(p);
   sync();
 });
-for(const p of plates) {
+for(const p of plates){
   tabs.observe(p.frame,{attributes:true,attributeFilter:['aria-pressed','open']});
+  if(p.topic && p.topic!==p.frame)tabs.observe(p.topic,{attributes:true,attributeFilter:['open']});
   p.frame.addEventListener('pointerenter',()=>{
     if(precision.matches && !p.continuous && p.active && p.t>=4.8){updatePlate(p,true);sync();}
   });
 }
+function fitPlate(p){
+  if(!p.draw || p.failed || !p.selected || !p.visible)return;
+  try{
+    p.draw.resize();
+    if(!play && p.t>0)p.draw(p.t,Math.min(1,p.t*3.5,p.continuous?1:(4.8-p.t)*3));
+  }catch(_){failure(p);}
+}
 const sizeObserver=new ResizeObserver(entries=>{
   let adjust=false;
-  for(const {target} of entries) {
+  for(const {target} of entries){
     const panel=plates.find(p=>p.node===target);
-    if(panel){if(panel.active && panel.draw) panel.draw.resize();}
+    if(panel)fitPlate(panel);
     else adjust=true;
   }
-  if(adjust && render && !broken) {
+  if(adjust && render && !broken){
     try{measure();if(hero.classList.contains('in-motion'))paint();}catch(_){failSafe();}
   }
   sync();
 });
-for(const el of [hero,photo,hero.querySelector('.specimen'),...plates.map(p=>p.node)]) sizeObserver.observe(el);
+const aspect=matchMedia('(min-aspect-ratio: 2/1)');
+aspect.addEventListener?.('change',()=>plates.forEach(fitPlate));
+for(const el of [hero,photo,hero?.querySelector('.specimen'),...plates.map(p=>p.node)])if(el)sizeObserver.observe(el);
 const visibility=new IntersectionObserver(entries=>{
-  for(const item of entries) {
-    if(item.target===hero) {heroOn=item.isIntersecting;continue;}
+  for(const item of entries){
+    const ratio=item.intersectionRatio ?? 1;
+    if(item.target===hero){heroOn=item.isIntersecting && ratio>=.12;continue;}
     const p=plates.find(panel=>panel.node.parentElement===item.target);
-    if(p) {
-      p.visible=item.isIntersecting && item.intersectionRatio>=.12;
+    if(p){
+      // A narrow strip of the tank lid can be visible without any liquid.
+      const b=item.boundingClientRect,r=item.intersectionRect;
+      const below=p.continuous && b && r && r.bottom-b.top<.50*b.height;
+      p.visible=item.isIntersecting && ratio>=.12 && !below;
       updatePlate(p);
     }
   }
   sync();
-},{threshold:[0,.12]});
-visibility.observe(hero);
-for(const p of plates) visibility.observe(p.node.parentElement);
+},{threshold:[0,.12,.5,.58],rootMargin:'-60px 0px 0px 0px'});
+if(hero)visibility.observe(hero);
+for(const p of plates)visibility.observe(p.node.parentElement);
 const pageState=new MutationObserver(()=>{label();sync();});
-pageState.observe(document.documentElement,{attributes:true,attributeFilter:['lang','class']});
+pageState.observe(root,{attributes:true,attributeFilter:['lang','class']});
 document.addEventListener('visibilitychange',sync);
 window.addEventListener('pageshow',sync);
-photo.addEventListener('load',sync);
-photo.addEventListener('error',failSafe,{once:true});
-hero.addEventListener('pointermove',e=>{
+photo?.addEventListener('load',sync);
+photo?.addEventListener('error',failSafe,{once:true});
+hero?.addEventListener('pointermove',e=>{
   if(!play || !heroOn || !precision.matches || e.pointerType!=='mouse')return;
   const r=hero.getBoundingClientRect();
-  aimX=((e.clientX-r.left)/r.width-.5)*2;
-  aimY=((e.clientY-r.top)/r.height-.5)*2;
+  aimX=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));
+  aimY=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));
 },{passive:true});
-hero.addEventListener('pointerleave',()=>{aimX=0;aimY=0;});
+hero?.addEventListener('pointerleave',()=>{aimX=0;aimY=0;});
 label();
-control.hidden=false;
+announce();
 
 })();

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /zhiyu-zhang
+Disallow: /*.webp
+Disallow: /training.jpg
+Disallow: /*_zzbuild=
+Sitemap: https://realzzy1.github.io/sitemap.xml

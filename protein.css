@@ -1,0 +1,64 @@
+/* Companion to the still research illustration. All controls stay inside the dialog. */
+#protein-view{--pv-ink:#242423;--pv-sub:#595952;--pv-red:#b73613;width:min(980px,94vw);max-width:none;max-height:94vh;max-height:94dvh;margin:auto;padding:0;border:0;border-radius:1.25rem;overflow:auto;background:white;color:var(--pv-ink);box-shadow:0 24px 80px #26170722;overscroll-behavior:contain}
+#protein-view::backdrop{background:#18191766;backdrop-filter:blur(9px)}
+#protein-view .pv-body{display:grid;grid-template-columns:1.56fr 1fr;min-height:min(558px,83vh)}
+#protein-view .pv-close{z-index:4;position:sticky;float:right;top:.8rem;right:.8rem;margin:.8rem .8rem -4rem 0}
+#protein-view .pv-stage{position:relative;overflow:hidden;min-width:0;background:radial-gradient(ellipse at 50% 43%,#fff 6%,#fbf9f5 61%,#efede8)}
+#protein-view .pv-stage:after{content:"";position:absolute;pointer-events:none;inset:auto 22% 12%;height:6%;background:radial-gradient(ellipse closest-side,#79431d10,transparent);filter:blur(5px)}
+#protein-view canvas{position:absolute;top:2%;left:0;display:block;width:100%;height:88%;cursor:grab;touch-action:none;outline-offset:-4px;user-select:none;-webkit-user-select:none}
+#protein-view canvas:active{cursor:grabbing}
+#protein-view .pv-tag{position:absolute;top:1.45rem;left:1.45rem;display:flex;align-items:center;gap:.65em;color:var(--pv-sub);font-size:.81rem;line-height:1.3;letter-spacing:.08em;font-variant-numeric:tabular-nums;pointer-events:none}
+#protein-view .pv-tag i{height:.8em;width:1px;background:#aaa8a1;transform:rotate(24deg)}
+#protein-view .pv-tools{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);display:flex;border:1px solid #302c201b;background:#ffffffec;box-shadow:0 4px 16px #54311d08;border-radius:2rem}
+#protein-view .pv-close,#protein-view .pv-tools button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;transition:color .2s,background .2s}
+#protein-view .pv-tools button:disabled{opacity:.36;cursor:default}
+#protein-view .pv-close{border:1px solid #2e2b221c;background:white}
+#protein-view .pv-tools svg,#protein-view .pv-close svg{width:19px;height:19px;stroke-width:1.7}
+#protein-view .pv-tools button[data-pv=spin] svg{stroke-width:2.8}
+#protein-view .pv-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:4.6rem clamp(1.45rem,3.5vw,3rem) 2.55rem;min-width:0}
+#protein-view .pv-eyebrow{color:var(--pv-red);font-size:.79rem;letter-spacing:.065em;font-weight:650;text-transform:uppercase}
+#protein-view h2{font:600 clamp(2.85rem,4vw,3.65rem)/1.07 var(--sans,sans-serif);letter-spacing:-.065em;margin:.65rem 0 .4rem}
+#protein-view .pv-name{font-weight:520;font-size:1.13rem;line-height:1.4;letter-spacing:-.01em;text-wrap:pretty}
+#protein-view .pv-organism{margin-top:.43rem;font-size:.94rem;color:var(--pv-sub)}
+#protein-view .pv-organism i{font-family:var(--serif,serif);font-size:1.15em}
+#protein-view .pv-modes{margin:1.7rem 0 .85rem;display:flex;gap:.2rem;flex-wrap:wrap;padding:3px;background:#f3f3f0;border-radius:.8rem;font-size:.9rem;line-height:1.1;color:#515149}
+#protein-view .pv-modes button{padding:0 clamp(.58rem,1.2vw,1.02rem);min-height:42px;border-radius:.6rem;white-space:nowrap;font-size:inherit}
+#protein-view .pv-modes button[aria-pressed=true]{background:white;color:var(--pv-red);box-shadow:0 1px 4px #1d170916;font-weight:600}
+#protein-view .pv-note,#protein-view #pv-instruction{font-size:.92rem;line-height:1.6;color:var(--pv-sub);text-wrap:pretty}
+#protein-view .pv-note{min-height:3.2em}
+#protein-view #pv-instruction{font-size:.84rem;margin-top:.55rem}
+#protein-view .pv-source{margin-top:1.5rem;border-top:1px solid #dededb;padding-top:.9rem;width:100%;display:flex;align-items:flex-start;flex-direction:column;gap:.25rem;color:#65645e;font-size:.83rem}
+#protein-view .pv-source a{display:inline-flex;min-height:24px;align-items:center;gap:.35em}
+#protein-view .pv-source a:first-child{font-weight:600;color:var(--pv-ink)}
+#protein-view .pv-source svg{width:1.05em;height:1.05em}
+@media(hover:hover){
+ #protein-view .pv-tools button:not(:disabled):hover,#protein-view .pv-close:hover{color:var(--pv-red);background:#f7eeea}
+ #protein-view .pv-modes button:hover,#protein-view .pv-source a:hover{color:var(--pv-red)}
+}
+@media(max-width:785px) and (orientation:portrait),(max-width:605px){
+ #protein-view .pv-body{display:block;min-height:auto}
+ #protein-view .pv-stage{height:clamp(240px,46vh,475px);height:clamp(240px,46dvh,475px)}
+ #protein-view .pv-tag{top:1.2rem;left:1.1rem}
+ #protein-view canvas{top:0;height:87%}
+ #protein-view .pv-tools{bottom:.6rem}
+ #protein-view .pv-copy{padding:1.1rem 1.25rem 1.25rem}
+ #protein-view h2{font-size:2rem;margin:.28rem 0}
+ #protein-view .pv-name{font-size:1.01rem}
+ #protein-view .pv-organism{margin-top:.12rem;font-size:.88rem}
+ #protein-view .pv-modes{margin:.8rem 0 .65rem}
+ #protein-view .pv-modes button{padding-inline:.95rem}
+ #protein-view .pv-note{min-height:0}
+ #protein-view #pv-instruction{margin-top:.2rem}
+ #protein-view .pv-source{flex-direction:row;flex-wrap:wrap;justify-content:space-between;margin-top:.8rem;padding-top:.6rem;font-size:.76rem}
+}
+@media(min-width:606px) and (max-height:565px){
+ #protein-view .pv-body{grid-template-columns:1fr 1fr;min-height:0}
+ #protein-view .pv-stage{position:sticky;top:0;height:92vh;height:92dvh}
+ #protein-view .pv-copy{padding:3.4rem 1.25rem 1rem}
+ #protein-view h2{font-size:2rem;margin:.25rem 0}
+ #protein-view .pv-modes{margin:.55rem 0}
+ #protein-view .pv-source{margin-top:.7rem;padding-top:.55rem}
+ #protein-view .pv-tools{bottom:.45rem}
+ #protein-view canvas{top:0;height:85%}
+}
+@media(forced-colors:active){#protein-view button{border:1px solid ButtonText}#protein-view .pv-modes button[aria-pressed=true]{outline:2px solid Highlight}}
