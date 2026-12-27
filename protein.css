@@ -62,3 +62,55 @@
  #protein-view canvas{top:0;height:85%}
 }
 @media(forced-colors:active){#protein-view button{border:1px solid ButtonText}#protein-view .pv-modes button[aria-pressed=true]{outline:2px solid Highlight}}
+
+/* The same controls and canvas stay mounted across native and in-page full screen. */
+#protein-view .pv-tag>span{display:none}
+#protein-view .pv-tools button:focus-visible,#protein-view .pv-modes button:focus-visible{outline-offset:-2px}
+#protein-view .pv-tools button[data-pv=full]{position:relative;margin-left:5px}
+#protein-view .pv-tools button[data-pv=full]:before{content:"";position:absolute;left:-3px;top:12px;height:20px;width:1px;background:#24242324}
+#protein-view.pv-wide{
+  width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow:hidden;
+  --top:env(safe-area-inset-top,0px);--btm:env(safe-area-inset-bottom,0px)
+}
+#protein-view.pv-wide .pv-close{display:none}
+#protein-view.pv-wide .pv-body{position:relative;display:block;min-height:0;width:100%;height:100%;background:#fbf9f5}
+#protein-view.pv-wide .pv-stage{position:relative;width:100%;height:100%}
+#protein-view.pv-wide canvas{
+  inset:calc(3.65rem + var(--top)) 0 calc(4.15rem + var(--btm));margin:auto;
+  width:100%;height:calc(100% - 7.8rem - var(--top) - var(--btm));
+  max-width:140dvh;max-height:148vw;
+}
+#protein-view.pv-wide .pv-tools{bottom:calc(.85rem + var(--btm))}
+#protein-view.pv-wide .pv-copy{
+  position:absolute;right:max(1rem,env(safe-area-inset-right));top:calc(.85rem + var(--top));
+  margin:0;padding:0;max-width:calc(100% - 2rem)
+}
+#protein-view.pv-wide .pv-copy>:not(.pv-modes,.pv-source){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap
+}
+#protein-view.pv-wide .pv-source{display:none}
+#protein-view.pv-wide .pv-modes{margin:0;box-shadow:0 0 0 1px #302c2012;background:#edece8}
+#protein-view.pv-wide .pv-tag{top:calc(.85rem + var(--top));height:48px;left:max(1.25rem,env(safe-area-inset-left))}
+#protein-view.pv-wide .pv-tag>span{display:inline;font-size:1.24rem;font-weight:600;letter-spacing:-.04em;color:var(--pv-ink);margin-right:.35em}
+@media(max-width:480px){
+  #protein-view.pv-wide .pv-tag>span{display:none}
+  #protein-view.pv-wide .pv-tag{left:.75rem}
+  #protein-view.pv-wide .pv-copy{right:.75rem}
+  #protein-view.pv-wide .pv-modes button{padding-inline:.68rem}
+}
+@media(max-width:340px){
+  #protein-view.pv-wide .pv-tag{display:none}
+  #protein-view.pv-wide .pv-copy{left:50%;right:auto;width:max-content;transform:translateX(-50%)}
+}
+@media(max-height:480px) and (min-width:560px){
+  #protein-view.pv-wide .pv-copy{top:50%;right:max(.8rem,env(safe-area-inset-right));transform:translateY(-50%)}
+  #protein-view.pv-wide .pv-modes{flex-direction:column;width:6.4rem}
+  #protein-view.pv-wide .pv-modes button{padding-inline:.3rem}
+  #protein-view.pv-wide .pv-tag{height:auto;top:calc(1rem + var(--top))}
+  #protein-view.pv-wide .pv-tag>span{display:none}
+  #protein-view.pv-wide canvas{inset:var(--top) 0 var(--btm);height:calc(100% - var(--top) - var(--btm));max-width:calc(100% - 15rem)}
+  #protein-view.pv-wide .pv-tools{left:max(1.7rem,env(safe-area-inset-left));top:52%;bottom:auto;flex-direction:column;transform:translateY(-50%)}
+  #protein-view.pv-wide .pv-tools button[data-pv=full]{margin:5px 0 0}
+  #protein-view.pv-wide .pv-tools button[data-pv=full]:before{top:-3px;left:12px;width:20px;height:1px}
+}
+@media(max-height:315px){#protein-view.pv-wide .pv-tag{display:none}}

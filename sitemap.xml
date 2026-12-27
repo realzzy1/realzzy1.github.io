@@ -3,11 +3,11 @@
  <url>
   <loc>https://realzzy1.github.io/</loc>
   <xhtml:link rel="alternate" hreflang="zh-CN" href="https://realzzy1.github.io/"/>
-  <xhtml:link rel="alternate" hreflang="en" href="https://realzzy1.github.io/?lang=en"/>
+  <xhtml:link rel="alternate" hreflang="en" href="https://realzzy1.github.io/en/"/>
  </url>
  <url>
-  <loc>https://realzzy1.github.io/?lang=en</loc>
+  <loc>https://realzzy1.github.io/en/</loc>
   <xhtml:link rel="alternate" hreflang="zh-CN" href="https://realzzy1.github.io/"/>
-  <xhtml:link rel="alternate" hreflang="en" href="https://realzzy1.github.io/?lang=en"/>
+  <xhtml:link rel="alternate" hreflang="en" href="https://realzzy1.github.io/en/"/>
  </url>
 </urlset>

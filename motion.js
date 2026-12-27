@@ -66,7 +66,7 @@ function makeSpecimen(image, overlay=false) {
       const l=Math.hypot(b.x-a.x,b.y-a.y);
       const p=samples[j],u=p.distance/distance;
       p.nx=(a.y-b.y)/l; p.ny=(b.x-a.x)/l;
-      p.amplitude=radius*(1-Math.exp(-u*4.3))*Math.min(1,u*6);
+      p.amplitude=radius*(1-Math.exp(-u*3.85))*Math.min(1,u*5.2);
       p.angle=2*pi*turns*u+phase;
       p.thickness=width*(1-u*.38);
     }
@@ -82,9 +82,11 @@ function makeSpecimen(image, overlay=false) {
   ];
   function fiber(c,line,t) {
     const a=line.samples;
+    const beat=line.omega*(.79*t+.093*sin(.82*t+line.omega)+.06*cos(.47*t));
+    const envelope=.89+.074*sin(.62*t+a[0].y*.015)+.03*cos(.92*t);
     for(const p of a) {
-      const theta=p.angle-line.omega*(.91*t+.075*sin(.92*t));
-      const wave=p.amplitude*(sin(theta)+.14*sin(theta*1.64+.3));
+      const theta=p.angle-beat;
+      const wave=envelope*p.amplitude*(sin(theta)+.112*sin(theta*1.52+.3));
       p.px=p.x+p.nx*wave; p.py=p.y+p.ny*wave;
       p.r=p.thickness*(.51+.085*cos(theta));
     }
@@ -132,10 +134,10 @@ function makeSpecimen(image, overlay=false) {
   function suspension(c,t,px,py,front) {
     dust.forEach(([x,y,z,r],i)=>{
       if((z>.49)!==front)return;
-      const u=t*(.44+.033*(i%7))+i*3.31;
+      const u=t*(.345+.03*(i%7)+.094*z)+i*3.31;
       const v=t*.26+i*1.34;
-      const xx=x+19*sin(u)+8*cos(v)+px*(z*22-6);
-      const yy=y+15*cos(u*.82)+16*sin(v)+py*(z*15-3);
+      const xx=x+19*sin(u)+8*cos(v)+px*(z*29-6);
+      const yy=y+15*cos(u*.82)+16*sin(v)+py*(z*20-3);
       spot(c,amber,xx,yy,r*(1+.11*sin(v)),.52+.18*cos(u+.9)+.09*z);
     });
   }
@@ -147,17 +149,18 @@ function makeSpecimen(image, overlay=false) {
   // A pitched long axis and its perpendicular project onto the focal plane.
   // All roots and the specimen pin use the same basis as the shell.
   function pose(t,px,py) {
-    const travel=13.4*sin(.73*t)+5.7*sin(1.18*t+.34);
+    const phase=.69*t+.28*sin(.41*t)+.13*cos(.22*t+.61);
+    const travel=14.1*sin(phase)+4.1*sin(1.13*t+.34);
     const depth=22*sin(.49*t-.42)+8*py;
-    const angle=.021*sin(.77*t)+.011*sin(.43*t)-.008*px;
+    const angle=.019*sin(phase+.16)+.011*sin(.43*t)-.009*px;
     const pitch=.12*sin(.52*t+.24)+.038*sin(1.15*t)+.039*px;
     const roll=.14*sin(.68*t)+.025*sin(1.23*t)+.06*py;
     const scale=2320/(2320-depth);
     const dx=cos(axis+angle),dy=sin(axis+angle),along=scale*cos(pitch);
     const a=along*dx*ca+scale*dy*sa,b=along*dy*ca-scale*dx*sa;
     const c=along*dx*sa-scale*dy*ca,d=along*dy*sa+scale*dx*ca;
-    const tx=cx+travel*ca+4.8*sin(.41*t)+px*10.5;
-    const ty=cy+travel*sa+8.7*sin(.56*t+.94)+py*7;
+    const tx=cx+travel*ca+4.8*sin(.41*t)+px*12.5;
+    const ty=cy+travel*sa+8.7*sin(.56*t+.94)+py*8;
     return {a,b,c,d,x:tx-a*cx-c*cy,y:ty-b*cx-d*cy,roll,pitch};
   }
   const glints=Array.from({length:34},(_,i)=>({
@@ -218,7 +221,7 @@ function makeSpecimen(image, overlay=false) {
       suspension(c,t,px,py,true);
       return body;
     }
-    plane(c,far,36*sin(.34*t+.3)-19*px,-12+11*cos(.5*t)-6*py,.049*sin(.45*t),1.055);
+    plane(c,far,34*sin(.31*t+.3)-22*px,-14+10*cos(.46*t)-7*py,.049*sin(.45*t),1.055);
     plane(c,distant,15*cos(.46*t)-9*px,-13+8*sin(.7*t)-4*py,0,1.06);
     plane(c,small,26*sin(.55*t+.6)-12*px,19*cos(.55*t+.1)-9*py,.078*sin(.58*t),1+.038*sin(.73*t));
     suspension(c,t,px,py,false);
@@ -227,7 +230,7 @@ function makeSpecimen(image, overlay=false) {
     c.drawImage(cell.surface,cell.x,cell.y);
     for(const f of threads) fiber(c,f,t);
     membrane(c,t,body); c.restore();
-    plane(c,near,23+21*sin(.48*t)+15*px,16+19*cos(.67*t+.7)+10*py,.02*sin(.44*t),1.098);
+    plane(c,near,28+19*sin(.46*t)+21*px,21+17*cos(.64*t+.7)+13*py,.02*sin(.44*t),1.098);
     suspension(c,t,px,py,true);
     return body;
   };
@@ -235,20 +238,15 @@ function makeSpecimen(image, overlay=false) {
 
 // Use the same decoded sprite as CSS. Never replace a new asset with old
 // frame coordinates when its intrinsic geometry no longer matches.
-function plateImage(surface) {
+function plateSource(surface) {
   const value=getComputedStyle(surface).backgroundImage;
-  const url=value?.match(/^url\(["']?([^"']+)["']?\)$/);
-  if(!url)return null;
-  const image=new Image();
-  image.decoding='async';image.src=url[1];
-  return image;
+  return value?.match(/^url\(["']?([^"']+)["']?\)$/)?.[1];
 }
 
 // Each vial has a pinned, curved contact line. A damped pair of slosh
 // modes redistributes the surface symmetrically, preserving the fill level.
 // Only a narrow band of the liquid is resampled. Glass and labels stay fixed.
-function makeVials(surface){
-  const image=plateImage(surface);
+function makeVials(image){
   if(!image)return null;
   let layers;
   const {sin,cos,floor,PI,exp}=Math;
@@ -308,8 +306,7 @@ function makeVials(surface){
 
 // The tank is the right third of the original illustration. Only composite
 // inside the glass. All coordinates here are in that 512px-wide crop.
-function makeLiquid(surface) {
-  const src=plateImage(surface);
+function makeLiquid(src) {
   if(!src)return null;
   let render;
   return (ctx,t,intensity,bottom)=>{
@@ -429,8 +426,8 @@ function liquidScene(src) {
   function fluid(t,bottom) {
     const travel=75*t+4.7*sin(1.31*t)+3.6*sin(.47*t+.85);
     const current=1+.114*sin(1.02*t+.36)+.076*sin(.71*t);
-    const dip=15.2+1.6*sin(.78*t)+.71*cos(2.17*t);
-    const orbitalPhase=t*.43+.051*sin(.73*t);
+    const dip=17.7+1.9*sin(.78*t)+.85*cos(2.17*t);
+    const orbitalPhase=t*.46+.054*sin(.73*t);
     const wind=.72*sin(1.55*t),direction=sin(2.21*t);
     const swell=sin(.63*t),slide=.67*sin(1.72*t);
     // Project a rotating disk. Faster flow near the shaft, a shallow vortex
@@ -438,9 +435,9 @@ function liquidScene(src) {
     for(let j=0;j<320;j++){
       const r=j/280;
       const wake=sin(j*.051-t*4.3);
-      const a=orbitalPhase+(1-r)*.94+.11*sin(t*1.6-j*.019)+.017*wake;
+      const a=orbitalPhase+(1-r)*1.14+.10*sin(t*1.6-j*.019)+.017*wake;
       ca[j]=cos(a);sa[j]=sin(a);
-      drop[j]=dip*pulse[j]-2.16+.74*wake;
+      drop[j]=dip*pulse[j]-2.50+.92*wake;
     }
     for(let j=0;j<H;j++){
       cross[j]=11*sin(j*.057-t*2.9)+6*cos(j*.109-t*2.3);
@@ -495,7 +492,11 @@ function liquidScene(src) {
           const shine=sky+(lightMap[k+108]*(1-a)+lightMap[l+108]*a-sky)*b;
           const broad=sin(dx*.028+z*.027-t*2.7+ripples);
           const flicker=sin(.072*u+.055*v+drift*.27)+.65*cos(.052*v+3.8*t);
-          const light=shine*.69+11*broad+12*flicker+27*ripples+9*sat(z*.008);
+          // Two broad, curving streaks of reflected light follow the
+          // sloping surface of the vortex. No distortion of the steel.
+          const sweep=(u*v*2)/(r*r+450);
+          const light=shine*.66+10*broad+11*flicker+24*ripples+9*sat(z*.008)
+            +(19*sweep-8)*pulse[r]*sat((r-30)/35);
           const spec=Math.max(0,(light-30)*1.8);
           red=132+light*1.53+spec;
           green=39+light*.85+spec*.92;
@@ -510,7 +511,7 @@ function liquidScene(src) {
           const row2=(y+curl-t*17+swirl[j]*.24)&255;
           const plumes=field[row*512+((nearShift+cross[j])&511)]
                    +field[row2*512+((farShift+swirl[j])&511)]*.67;
-          const shine=skew*(plumes*27+Math.max(0,plumes-.38)*32
+          const shine=skew*(plumes*29+Math.max(0,plumes-.38)*37
             +6*(waveA[j]*plumeC+waveB[j]*plumeS));
           const shallow=sat(1-(d-22)/30);
           const light=shine*(1+.38*shallow)-shallow*10;
@@ -557,7 +558,7 @@ function liquidScene(src) {
   }
   const bubble=lens(), farBubble=make(11,10);
   farBubble.drawImage(bubble,0,0,11,10);
-  const bubbles=Array.from({length:137},(_,i)=>({
+  const bubbles=Array.from({length:133},(_,i)=>({
     radius:1.7+rand()**3*(i%7===0?10.2:5.7),phase:rand(),
     period:1.1+rand()*1.52,angle:i%3===0?-1.75+rand()*.92:i%3===1?.63+rand()*1.29:-3.11+rand()*TAU,
     radial:68+rand()*137,offset:rand()*TAU
@@ -619,7 +620,7 @@ function liquidScene(src) {
   }
   function streams(t) {
     for(const b of bubbles){
-      const age=(t/b.period+b.phase)%1;
+      const age=(t*(.84+.043*b.radius)/b.period+b.phase)%1;
       // The radial flow carries bubbles out from the hub, then back
       // toward the shaft higher up. Their wake drifts around the vessel.
       const angle=b.angle+age*(1.29-.0017*b.radial)+.066*sin(3.7*t+b.offset)+.16*sin(.58*t+.2*b.offset);
@@ -629,9 +630,10 @@ function liquidScene(src) {
       const level=front[floor(x)]+24;
       const y=954-(954-(lip[floor(x)]+24))*(.89*age+.11*age*age)+9*z+3.6*sin(b.offset+age*11);
       const r=b.radius*(1+.34*age)*(.97+.12*z);
-      const h=r*(.83+.1*sin(t*10+b.offset));
+      const flatten=sat((40-y+level)/40);
+      const h=r*(.86+.082*sin(t*7+b.offset)-.19*flatten);
       const fade=sat((x-112)/16)*sat((505-x)/22)*(z<0?1-rod[floor(x)]:1);
-      work.globalAlpha=sat(age*7)*sat((1-age)*16)*sat((y-level)/15)*(.67+.16*z)*fade;
+      work.globalAlpha=smooth(age*7)*smooth((1-age)*13)*smooth((y-level)/17)*(.64+.16*z)*fade;
       work.drawImage(z<.63?farBubble.canvas:bubble,x-r,y-h-Y,r*2,h*2);
       if(r>3.8) {
         work.globalAlpha*=.19+.12*sin(b.offset+age*23);
@@ -655,7 +657,7 @@ function liquidScene(src) {
   };
 }
 
-function makePlate(surface) {
+function makePlate(surface,image) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
   canvas.style.cssText = 'display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
@@ -730,7 +732,7 @@ function makePlate(surface) {
 
   // Vial centres and the front edge of each meniscus in the source image.
   const vials = [[591,484,630],[767,393,814],[950,307,998]];
-  const slosh=classes.contains('pigment')?makeVials(surface):null;
+  const slosh=classes.contains('pigment')?makeVials(image):null;
   function pigment(t) {
     vials.forEach(([x,y,foot],i)=>{
       const time=t-i*.24, p=time/(4.8-i*.24);
@@ -757,7 +759,7 @@ function makePlate(surface) {
     });
   }
 
-  const liquid=classes.contains('tank') ? makeLiquid(surface) : null;
+  const liquid=classes.contains('tank') ? makeLiquid(image) : null;
   const paint=classes.contains('protein') ? protein : pigment;
   function draw(time,intensity) {
     if (!ready) return;
@@ -775,20 +777,16 @@ function makePlate(surface) {
   return draw;
 }
 
-// One preference and clock for all artwork. Still images are the default
-// until the matching asset is decoded and its first frame is ready.
+// One clock, separate in-page transport controls. Only the device preference
+// informs the rest of the site. A paused drawing never disables another view.
 const root=document.documentElement;
 const hero=document.querySelector('.art'), photo=hero?.querySelector('.microbe');
 const control=hero?.querySelector('.motion-switch');
 const controls=[...new Set([control,...document.querySelectorAll('[data-motion-toggle]')].filter(Boolean))];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const precision=matchMedia('(hover:hover) and (pointer:fine)');
-const storageKey='zz-art-motion';
-function preference(){
-  if (reduce.matches || navigator.connection?.saveData) return false;
-  try {return localStorage.getItem(storageKey)!=='paused';} catch(_){return true;}
-}
-let play=preference();
+const preference=()=> !reduce.matches && !navigator.connection?.saveData;
+let play=preference(),heroPlay=play,tankPlay=play;
 function announce(){
   root.dataset.motion=play?'playing':'paused';
   document.dispatchEvent(new CustomEvent('portfolio-motion',{detail:play}));
@@ -822,11 +820,13 @@ const plates=[...document.querySelectorAll('.plates .cover>span,.topic .cover>sp
 });
 const label=()=>{
   const en=root.lang==='en';
-  const name=play?(en?'Pause animations':'暂停动效'):(en?'Play animations':'播放动效');
   for(const button of controls) {
+    const cell=button===control, running=cell?heroPlay:tankPlay;
+    const name=en ? (running?'Pause ':'Play ')+(cell?'cell':'bioreactor')+' animation'
+      : (running?'暂停':'播放')+(cell?'细胞':'发酵罐')+'动效';
     button.title=name;
     button.setAttribute('aria-label',name);
-    button.dataset.state=play?'playing':'paused';
+    button.dataset.state=running?'playing':'paused';
   }
 };
 function staticHero() {
@@ -846,8 +846,8 @@ function failSafe() {
 }
 function drift(){
   if(!broken || !photo || !hero)return;
-  if(play && photo.naturalWidth)hero.classList.add('gentle-motion');
-  if(hero.style)hero.style.animationPlayState=unobscured() && heroOn?'running':'paused';
+  if(heroPlay && photo.naturalWidth)hero.classList.add('gentle-motion');
+  if(hero.style)hero.style.animationPlayState=unobscured() && heroPlay && heroOn?'running':'paused';
 }
 function measure() {
   probe=true;
@@ -936,9 +936,9 @@ function paint() {
   }
   if(!hero.classList.contains('in-motion')) hero.classList.add('in-motion');
 }
-const unobscured=()=>play && !document.hidden && !root.classList.contains('modal-open');
+const unobscured=()=>!document.hidden && !root.classList.contains('modal-open');
 function init(){
-  if(render || broken || !photo.complete || !heroOn || !unobscured()) return;
+  if(render || broken || !photo.complete || !heroPlay || !heroOn || !unobscured()) return;
   if(!photo.naturalWidth)return;
   if(!ctx || photo.naturalWidth!==1672 || photo.naturalHeight!==941){failSafe();return;}
   try {
@@ -948,7 +948,7 @@ function init(){
     paint();
   }catch(_){failSafe();}
 }
-const liveHero=()=>heroOn && render && !broken && viewport;
+const liveHero=()=>heroPlay && heroOn && render && !broken && viewport;
 const animating=p=>p.active && !p.failed && (p.continuous || p.t<4.8);
 const running=()=>unobscured() && (liveHero() || plates.some(animating));
 function sync(){
@@ -989,7 +989,7 @@ function frame(now){
   const dt=previous?Math.min(.09,(now-previous)*.001):0;
   previous=now;
   if(liveHero()){
-    const weight=1-Math.exp(-dt*4.2);
+    const weight=1-Math.exp(-dt*4.7);
     px+=(aimX-px)*weight;py+=(aimY-py)*weight;
     seconds+=dt;
     try {paint();}catch(_){failSafe();}
@@ -1005,18 +1005,67 @@ function frame(now){
   adapt(performance.now()-start);
   if(running())timer=requestAnimationFrame(frame);
 }
+// The six covers share one source. Enroll the effect clock only once an
+// image has actually decoded. A stalled download costs no animation frames.
+let plate=null, request=null, source='', retryCount=0, retryTimer=0;
+function requestPlate(node) {
+  if(request || plate || retryTimer || retryCount>1 || document.hidden)return;
+  source ||= plateSource(node);
+  if(!source)return;
+  const retry=retryCount>0;
+  const src=retry ? root.dataset.plateFallback ||
+    source+(source.includes('?')?'&':'?')+'retry='+Date.now() : source;
+  const image=new Image();
+  request=image;
+  image.decoding='async';
+  // A WebView can suspend a pending image while switching networks without
+  // reporting a load error. Give the alternate source its own bounded attempt.
+  const deadline=window.setTimeout?.(failed,12000);
+  function failed() {
+    if(image!==request)return;
+    window.clearTimeout?.(deadline);
+    request=null;
+    retryCount++;
+    if(retryCount===1 && navigator.onLine!==false){
+      retryTimer=setTimeout(()=>{
+        retryTimer=0;
+        if(plates.some(p=>p.visible))requestPlate(node);
+      },850);
+    }
+  }
+  function ready() {
+    if(image!==request)return;
+    if(image.naturalWidth!==1536 || image.naturalHeight!==1024){failed();return;}
+    window.clearTimeout?.(deadline);
+    plate=image;
+    request=null;
+    for(const p of plates){
+      if(retry)p.node.style.backgroundImage='url("'+src+'")';
+      updatePlate(p);
+    }
+    sync();
+  }
+  image.onload=()=>{
+    if(image!==request)return;
+    if(image.decode)image.decode().then(ready,()=>image.naturalWidth?ready():failed());
+    else ready();
+  };
+  image.onerror=failed;
+  try{image.src=src;}catch(_){failed();}
+}
 function updatePlate(p,replay=false,reset=false){
   if(p.failed)return;
   const selected=p.topic?.open!==false &&
     (p.frame.open===true || p.frame.getAttribute('aria-pressed')==='true');
-  const on=p.visible && selected && play;
+  if(p.visible && !plate)requestPlate(p.node);
+  const on=p.visible && selected && (p.continuous?tankPlay:play) && !!plate;
   try {
     if(!selected || reset || replay) {
       if(p.draw && p.t>0)p.draw(0,0);
       p.t=0;p.lastPaint=-Infinity;
     }
     if(on && (!p.active || replay)){
-      if(!p.draw)p.draw=makePlate(p.node);
+      if(!p.draw)p.draw=makePlate(p.node,plate);
       else p.draw.resize();
       if(!p.continuous && p.t>=4.8)p.t=0;
       p.lastPaint=-Infinity;
@@ -1025,27 +1074,29 @@ function updatePlate(p,replay=false,reset=false){
   p.selected=selected;
   p.active=on;
 }
-function setMotion(on,reset=false){
-  const changed=on!==play;
-  play=on;
-  label();
-  if(reset && !on)staticHero();
-  for(const p of plates)updatePlate(p,false,reset && !on);
-  if(changed)announce();
-  sync();
-}
 for(const button of controls){
   button.hidden=false;
   button.addEventListener('click',()=>{
-    setMotion(!play);
-    try{localStorage.setItem(storageKey,play?'playing':'paused');}catch(_){}
+    if(button===control)heroPlay=!heroPlay;
+    else {
+      tankPlay=!tankPlay;
+      for(const p of plates)if(p.continuous)updatePlate(p);
+    }
+    label();
+    sync();
   });
 }
-const changed=()=>setMotion(preference(),true);
+function changed(){
+  const on=preference();
+  if(on===play)return;
+  heroPlay=tankPlay=play=on;
+  if(!play)staticHero();
+  for(const p of plates)updatePlate(p,false,!play);
+  label();announce();sync();
+}
 if(reduce.addEventListener)reduce.addEventListener('change',changed);
 else reduce.addListener(changed);
 navigator.connection?.addEventListener?.('change',changed);
-window.addEventListener('storage',e=>{if(e.key===storageKey)changed();});
 const tabs=new MutationObserver(()=>{
   for(const p of plates)updatePlate(p);
   sync();
@@ -1061,7 +1112,7 @@ function fitPlate(p){
   if(!p.draw || p.failed || !p.selected || !p.visible)return;
   try{
     p.draw.resize();
-    if(!play && p.t>0)p.draw(p.t,Math.min(1,p.t*3.5,p.continuous?1:(4.8-p.t)*3));
+    if(!p.active && p.t>0)p.draw(p.t,Math.min(1,p.t*3.5,p.continuous?1:(4.8-p.t)*3));
   }catch(_){failure(p);}
 }
 const sizeObserver=new ResizeObserver(entries=>{
@@ -1102,8 +1153,13 @@ if(hero)visibility.observe(hero);
 for(const p of plates)visibility.observe(p.node.parentElement);
 const pageState=new MutationObserver(()=>{label();sync();});
 pageState.observe(root,{attributes:true,attributeFilter:['lang','class']});
-function recover(){
+function recover(event){
   probe=true;
+  if(!document.hidden && !plate && !request && !retryTimer){
+    if(event?.type!=='load')retryCount=0;
+    const visible=plates.find(p=>p.visible);
+    if(visible)requestPlate(visible.node);
+  }
   if(!document.hidden && !broken && render && heroOn && hero.classList.contains('in-motion')){
     try{measure();paint();}catch(_){failSafe();}
   }
@@ -1114,23 +1170,27 @@ document.addEventListener('visibilitychange',recover);
 window.addEventListener('pageshow',recover);
 window.addEventListener('focus',recover);
 photo?.addEventListener('load',recover);
-let retried=false;
-function retryPhoto(){
-  if(!photo || photo.naturalWidth || !photo.complete)return;
-  if(!retried && photo.dataset?.fallback){
-    retried=true;
-    photo.src=photo.dataset.fallback;
-  }else failSafe();
+const externalRecovery=photo?.dataset?.recovery==='inline';
+if(!externalRecovery) {
+  let retried=false;
+  function retryPhoto(){
+    if(!photo || photo.naturalWidth || !photo.complete)return;
+    if(!retried && photo.dataset?.fallback){
+      retried=true;
+      photo.src=photo.dataset.fallback;
+    }else failSafe();
+  }
+  photo?.addEventListener('error',retryPhoto);
+  retryPhoto();
 }
-photo?.addEventListener('error',retryPhoto);
-retryPhoto();
-window.addEventListener('online',()=>{
-  if(!photo?.naturalWidth && photo?.complete && photo.dataset?.fallback){
+window.addEventListener('online',event=>{
+  if(!externalRecovery && !photo?.naturalWidth && photo?.complete && photo.dataset?.fallback){
     photo.src=photo.dataset.fallback;
   }
+  recover(event);
 });
 hero?.addEventListener('pointermove',e=>{
-  if(!play || !heroOn || !precision.matches || e.pointerType!=='mouse')return;
+  if(!heroPlay || !heroOn || !precision.matches || e.pointerType!=='mouse')return;
   const r=hero.getBoundingClientRect();
   aimX=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width-.5)*2));
   aimY=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height-.5)*2));

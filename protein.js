@@ -358,9 +358,15 @@ const html=document.documentElement;
 const original='https://www.rcsb.org/structure/2VNP';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const say=(zh,en)=>html.lang.startsWith('en')?en:zh;
-let panel,opener,canvas,render,observer,controls,request=0,last=0,drag=null;
+let panel,opener,canvas,render,observer,controls,request=0,last=0;
 let yaw,pitch,zoom,focus=0,spin=false,dirty=true,leaving=false;
+// A temporary hold during direct manipulation is separate from the visitor's play/pause choice.
+const points=new Map();
+let hold=0, dxSpeed=0, dySpeed=0, lastTap=null;
+let expanded=false, priorScroll=0, nativeActive=false, pausedByUser=false;
 const paths={
+  expand:'M9 4H4v5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  shrink:'M4 9h5V4M20 9h-5V4M15 20v-5h5M9 20v-5H4',
   close:'M5 5 19 19M19 5 5 19',
   reset:'M4 10a8.3 8.3 0 1 1 1.5 7M4 4v6h6',
   minus:'M5 12h14',plus:'M5 12h14M12 5v14',
@@ -379,15 +385,48 @@ function paint(){
   dirty=true;
   schedule();
 }
+function stopDrift(){
+  dxSpeed=dySpeed=0;
+  last=0;
+}
+function clearHold(){
+  clearTimeout(hold);
+  hold=0;
+}
+function idle(){
+  clearHold();
+  if(!spin||points.size||document.hidden||!panel.open)return;
+  hold=setTimeout(()=>{
+    hold=0;
+    if(spin&&!points.size&&panel.open){last=0;schedule()}
+  },4600);
+}
+function interact(){
+  stopDrift();
+  idle();
+}
 function frame(now){
   request=0;
   if(!panel.open||document.hidden)return;
+  const drifting=dxSpeed!==0||dySpeed!==0;
+  const moving=spin&&!points.size&&(!hold||drifting);
+  if(!dirty&&!moving)return;
   if(!dirty&&last&&now-last<32){schedule();return}
-  if(spin&&last)yaw+=Math.min(now-last,75)*.000155;
+  if(moving&&last){
+    const elapsed=Math.min(now-last,72);
+    if(drifting){
+      // Integrate exponential friction over elapsed time, independent of frame rate.
+      const drag=Math.exp(-elapsed/150);
+      yaw+=dxSpeed*150*(1-drag);
+      pitch+=dySpeed*150*(1-drag);
+      dxSpeed*=drag;dySpeed*=drag;
+      if(Math.hypot(dxSpeed,dySpeed)<.00007)stopDrift();
+    }else yaw+=elapsed*.000127;
+  }
   last=now;
   dirty=false;
   render.draw(yaw,pitch,-.09,1.14*zoom,focus);
-  if(spin)schedule();
+  if(moving)schedule();
 }
 function resize(){
   if(!panel?.open)return;
@@ -398,7 +437,7 @@ function resize(){
   paint();
 }
 function turning(enable){
-  spin=enable;last=0;
+  clearHold();stopDrift();spin=enable;
   const btn=q('[data-pv="spin"]');
   btn.innerHTML=icon(spin?'pause':'play');
   btn.title=spin?say('暂停旋转','Pause rotation'):say('自动旋转','Auto-rotate');
@@ -422,21 +461,127 @@ function magnify(delta){
   paint();
 }
 function reset(){
-  startView();magnify(1);viewMode(0);turning(false);
+  interact();startView();magnify(1);viewMode(0);
+}
+function toggleSpin(){
+  pausedByUser=spin;
+  turning(!spin);
+}
+function expandView(enable,gesture=false){
+  if(enable===expanded)return;
+  expanded=enable;
+  const body=q('.pv-body'),button=q('[data-pv=full]');
+  const label=enable?say('退出全屏','Exit full screen'):say('全屏查看','Full screen');
+  button.innerHTML=icon(enable?'shrink':'expand');
+  button.setAttribute('aria-label',label);button.title=label;
+  if(enable){
+    priorScroll=panel.scrollTop;
+    panel.classList.add('pv-wide');
+    panel.scrollTop=0;
+    // A modal dialog itself cannot request fullscreen. The viewport layout also
+    // works in iOS and embedded browsers where the native request is unavailable.
+    if(gesture&&document.fullscreenEnabled&&body.requestFullscreen){
+      try{body.requestFullscreen().catch(()=>{})}catch{}
+    }
+  }else{
+    nativeActive=false;
+    if(document.fullscreenElement===body){
+      try{document.exitFullscreen().catch(()=>{})}catch{}
+    }
+    panel.classList.remove('pv-wide');
+    panel.scrollTop=priorScroll;
+  }
+  resize();
+}
+function toggleFull(){
+  if(expanded){dismiss();return}
+  if(history.state?.proteinViewer){
+    try{history.pushState({...history.state,proteinExpanded:true},'',location.href)}catch{}
+  }
+  expandView(true,true);
 }
 function dismiss(){
   if(leaving||!panel?.open)return;
+  if(expanded&&!history.state?.proteinExpanded){expandView(false);return}
   if(history.state?.proteinViewer){leaving=true;history.back()}
   else panel.close();
 }
 function finish(){
-  cancelAnimationFrame(request);request=0;last=0;drag=null;spin=false;leaving=false;
+  if(panel.open)return;
+  cancelAnimationFrame(request);request=0;spin=false;leaving=false;
+  clearHold();stopDrift();points.clear();lastTap=null;expandView(false);
   if(!document.querySelector('dialog[open]'))html.classList.remove('modal-open');
   if(opener?.isConnected)opener.focus({preventScroll:true});
 }
+function separation(){
+  const [a,b]=points.values();
+  return Math.max(6,Math.hypot(a.x-b.x,a.y-b.y));
+}
+function attachGestures(){
+  let startGap=1,startZoom=1;
+  canvas.onpointerdown=e=>{
+    if(e.button!==0||points.size>=2)return;
+    points.set(e.pointerId,{x:e.clientX,y:e.clientY,at:e.timeStamp,
+      startX:e.clientX,startY:e.clientY,startAt:e.timeStamp,tap:true});
+    try{canvas.setPointerCapture(e.pointerId)}catch{}
+    clearHold();stopDrift();
+    if(points.size===2){
+      for(const p of points.values())p.tap=false;
+      lastTap=null;startGap=separation();startZoom=zoom;
+    }
+  };
+  canvas.onpointermove=e=>{
+    const point=points.get(e.pointerId);
+    if(!point)return;
+    const dx=e.clientX-point.x,dy=e.clientY-point.y;
+    const elapsed=Math.max(8,e.timeStamp-point.at||16);
+    point.x=e.clientX;point.y=e.clientY;point.at=e.timeStamp;
+    if(points.size===2){magnify(startZoom*separation()/startGap/zoom);return}
+    if(Math.hypot(point.x-point.startX,point.y-point.startY)>6)point.tap=false;
+    const gain=3.8/Math.max(1,Math.min(canvas.clientWidth,canvas.clientHeight));
+    yaw+=dx*gain;pitch+=dy*gain;
+    if(spin&&!reduced.matches){
+      const scale=Math.min(gain/elapsed,.005/Math.max(.01,Math.hypot(dx,dy)));
+      dxSpeed=.4*dxSpeed+.6*dx*scale;
+      dySpeed=.4*dySpeed+.6*dy*scale;
+    }
+    paint();
+  };
+  function release(e,valid){
+    const point=points.get(e.pointerId);
+    if(!point)return;
+    points.delete(e.pointerId);
+    if(points.size){stopDrift();return}
+    if(!valid||point.tap||e.timeStamp-point.at>75)stopDrift();
+    if(valid&&point.tap&&e.timeStamp-point.startAt<260){
+      const prev=lastTap;
+      if(prev&&e.timeStamp-prev.at<325&&Math.hypot(prev.x-point.x,prev.y-point.y)<26){
+        lastTap=null;reset();return;
+      }
+      lastTap={x:point.x,y:point.y,at:e.timeStamp};
+    }else lastTap=null;
+    idle();
+    if(dxSpeed||dySpeed){last=0;schedule()}
+  }
+  canvas.onpointerup=e=>release(e,true);
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>release(e,false);
+}
 function createPanel(){
   panel=document.createElement('dialog');
-  if(!panel.showModal)return false;
+  if(!panel.showModal){
+    panel.classList.add('legacy');
+    panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+    panel.showModal=()=>{panel.open=true;panel.setAttribute('open','');q('.pv-close').focus()};
+    panel.close=()=>{panel.open=false;panel.removeAttribute('open');finish()};
+    panel.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){e.preventDefault();dismiss();return}
+      if(e.key!=='Tab')return;
+      const tabs=[...panel.querySelectorAll('canvas,button:not(:disabled),a')].filter(el=>el.getClientRects().length);
+      const first=tabs[0],last=tabs[tabs.length-1];
+      if(document.activeElement===first&&e.shiftKey){e.preventDefault();last.focus()}
+      else if(document.activeElement===last&&!e.shiftKey){e.preventDefault();first.focus()}
+    });
+  }
   panel.id='protein-view';
   panel.setAttribute('aria-labelledby','pv-title');
   panel.innerHTML=`
@@ -444,12 +589,13 @@ function createPanel(){
     <div class="pv-body">
       <div class="pv-stage">
         <canvas tabindex="0" role="img" aria-describedby="pv-instruction"></canvas>
-        <span class="pv-tag">2VNP <i></i> A</span>
+        <span class="pv-tag"><span>IDI-1</span>2VNP <i></i> A</span>
         <div class="pv-tools">
           <button type="button" data-pv="spin"></button>
           <button type="button" data-pv="reset">${icon('reset')}</button>
           <button type="button" data-pv="minus">${icon('minus')}</button>
           <button type="button" data-pv="plus">${icon('plus')}</button>
+          <button type="button" data-pv="full">${icon('expand')}</button>
         </div>
       </div>
       <div class="pv-copy">
@@ -472,37 +618,28 @@ function createPanel(){
   if(!context){panel.remove();panel=null;return false}
   render=proteinRenderer(context);
   controls=[...panel.querySelectorAll('.pv-modes button')];
-  controls.forEach((b,i)=>b.onclick=()=>viewMode(i));
-  q('[data-pv=spin]').onclick=()=>turning(!spin);
+  controls.forEach((b,i)=>b.onclick=()=>{interact();viewMode(i)});
+  q('[data-pv=spin]').onclick=toggleSpin;
   q('[data-pv=close]').onclick=dismiss;
   q('[data-pv=reset]').onclick=reset;
-  q('[data-pv=minus]').onclick=()=>magnify(.84);
-  q('[data-pv=plus]').onclick=()=>magnify(1/.84);
+  q('[data-pv=full]').onclick=toggleFull;
+  q('[data-pv=minus]').onclick=()=>{interact();magnify(.84)};
+  q('[data-pv=plus]').onclick=()=>{interact();magnify(1/.84)};
+  document.addEventListener('fullscreenchange',()=>{
+    const own=document.fullscreenElement===q('.pv-body');
+    if(nativeActive&&!own&&expanded)dismiss();
+    nativeActive=own;
+  });
+  attachGestures();
   function rotate(dx,dy){
-    if(spin)turning(false);
     yaw+=dx;pitch+=dy;paint();
   }
-  canvas.onpointerdown=e=>{
-    if(drag||e.button!==0)return;
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
-    canvas.setPointerCapture(e.pointerId);
-    if(spin)turning(false);
-  };
-  canvas.onpointermove=e=>{
-    if(!drag||drag.id!==e.pointerId)return;
-    const gain=3.8/Math.min(canvas.clientWidth,canvas.clientHeight);
-    rotate((e.clientX-drag.x)*gain,(e.clientY-drag.y)*gain);
-    drag.x=e.clientX;drag.y=e.clientY;
-  };
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
-    if(drag&&drag.id===e.pointerId)drag=null;
-  };
   canvas.onkeydown=e=>{
     const actions={ArrowLeft:()=>rotate(-.18,0),ArrowRight:()=>rotate(.18,0),
       ArrowUp:()=>rotate(0,-.18),ArrowDown:()=>rotate(0,.18),'+':()=>magnify(1/.84),
-      '=':()=>magnify(1/.84),'-':()=>magnify(.84),' ':()=>turning(!spin),Home:reset};
+      '=':()=>magnify(1/.84),'-':()=>magnify(.84),' ':toggleSpin,Home:reset};
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&Object.prototype.hasOwnProperty.call(actions,e.key)){
-      e.preventDefault();actions[e.key]();
+      e.preventDefault();interact();actions[e.key]();
     }
   };
   panel.addEventListener('cancel',e=>{e.preventDefault();dismiss()});
@@ -519,6 +656,7 @@ function localize(){
     b.title=s;b.setAttribute('aria-label',s);
   };
   label('close',say('关闭结构视图','Close structure viewer'));
+  label('full',say('全屏查看','Full screen'));
   label('reset',say('还原初始视角','Reset view'));
   label('minus',say('缩小','Zoom out'));label('plus',say('放大','Zoom in'));
   canvas.setAttribute('aria-label',say('IDI-1 蛋白质三维带状图','Interactive 3D ribbon model of IDI-1'));
@@ -527,20 +665,20 @@ function localize(){
   q('.pv-organism span').textContent=say('A 链','Chain A');
   q('.pv-modes').setAttribute('aria-label',say('高亮二级结构','Highlight secondary structure'));
   controls.forEach((b,i)=>b.textContent=[say('完整','All'),say('螺旋','Helices'),say('β 链','β-strands')][i]);
-  q('#pv-instruction').textContent=say('拖动模型或使用方向键旋转。','Drag or use arrow keys to rotate.');
+  q('#pv-instruction').textContent=say('拖动或按方向键旋转，双指缩放，双击复位。','Drag or use the arrow keys to rotate. Pinch to zoom. Double-tap or double-click to reset.');
 }
 function openModel(from,push){
   if(panel?.open)return;
   if(!panel&&!createPanel()){panel=null;location.assign(original);return}
   opener=from;
-  startView();localize();
+  startView();localize();leaving=false;
   panel.showModal();
   panel.scrollTop=0;html.classList.add('modal-open');
   if(push&&location.protocol.startsWith('http')){
     try{history.pushState({...history.state,proteinViewer:true},'',location.href)}catch{}
   }
   resize();magnify(1);viewMode(0);
-  turning(!reduced.matches&&!navigator.connection?.saveData&&html.dataset.motion!=='paused');
+  turning(!pausedByUser&&!reduced.matches&&!navigator.connection?.saveData&&html.dataset.motion!=='paused');
 }
 triggers.forEach(btn=>{
   btn.hidden=false;
@@ -548,19 +686,25 @@ triggers.forEach(btn=>{
   btn.addEventListener('click',e=>{e.preventDefault();openModel(btn,true)});
 });
 window.addEventListener('popstate',e=>{
-  if(e.state?.proteinViewer)openModel(opener||triggers[0],false);
-  else if(panel?.open)panel.close();
+  leaving=false;
+  if(e.state?.proteinViewer){
+    openModel(opener||triggers[0],false);
+    if(panel?.open)expandView(Boolean(e.state.proteinExpanded));
+  }else if(panel?.open)panel.close();
 });
 document.addEventListener('portfolio-motion',e=>{
-  if(panel?.open)turning(Boolean(e.detail)&&!reduced.matches);
+  if(panel?.open)turning(Boolean(e.detail)&&!pausedByUser&&!reduced.matches);
 });
 document.addEventListener('visibilitychange',()=>{
   if(!panel?.open)return;
-  last=0;
+  stopDrift();points.clear();lastTap=null;clearHold();
   if(document.hidden){cancelAnimationFrame(request);request=0}
-  else paint();
+  else resize();
 });
 reduced.addEventListener?.('change',()=>{if(panel?.open&&reduced.matches)turning(false)});
-if(history.state?.proteinViewer)openModel(triggers[0],false);
+if(history.state?.proteinViewer){
+  openModel(triggers[0],false);
+  if(panel?.open&&history.state.proteinExpanded)expandView(true);
+}
 
 })();

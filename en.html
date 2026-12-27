@@ -1,0 +1,409 @@
+---
+layout: null
+permalink: /en/
+---
+{% assign build = site.time | date: '%s' %}<!DOCTYPE html>
+<html lang="en" data-title-zh="张志宇 Zhiyu Zhang · 合成生物学与代谢工程 | 中国科学院大学" data-plate-fallback="/studies-fallback.jpg?v=52b2c9e9f343" data-build="{{ build }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+(function () {
+  'use strict';
+  const current = Number(document.documentElement.dataset.build);
+  if (!Number.isSafeInteger(current) || current <= 0 || location.protocol !== 'https:') return;
+
+  // Only the navigation that obtains a newer document uses a temporary URL.
+  const key = '_zzbuild';
+  const address = new URL(location.href);
+  const marker = address.searchParams.get(key) || '';
+  const arriving = /^\d{10,12}-\d{13}$/.test(marker);
+  if (arriving) {
+    document.documentElement.dataset.arrival=marker;
+    address.searchParams.delete(key);
+    try { history.replaceState(history.state, '', address.href); } catch (_) {}
+  }
+
+  let pending = null;
+  let retry = 0;
+  let navigating = false;
+  let checkedAt = 0;
+
+  function pause() {
+    clearTimeout(retry);
+    if (pending) pending.abort();
+    pending = null;
+    navigating = false;
+    checkedAt = 0;
+  }
+
+  async function check(secondTry = false) {
+    if (document.hidden || navigating || pending || !navigator.onLine) return;
+    if (Date.now() - checkedAt < 1000) return;
+    checkedAt = Date.now();
+    clearTimeout(retry);
+    const controller = new AbortController();
+    pending = controller;
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    try {
+      const response = await fetch('/version.json?t=' + Date.now(), {
+        cache: 'no-store', mode: 'same-origin', redirect: 'error', signal: controller.signal
+      });
+      if (!response.ok) throw new Error('Version check unavailable');
+      const {build} = await response.json();
+      if (pending !== controller || document.hidden || controller.signal.aborted) return;
+      if (!Number.isSafeInteger(build) || build <= current || build > 999999999999) return;
+
+      const next = new URL(location.href);
+      next.searchParams.set(key, build + '-' + Date.now());
+      try {
+        sessionStorage.setItem('zz-return', JSON.stringify({marker:next.searchParams.get(key),y:scrollY,
+          hash:location.hash, topic:document.querySelector('.topic[open]')?.id || '',
+          metric:document.querySelector('[data-metric][aria-pressed=true]')?.dataset.metric || '0',
+          timeline:Array.from(document.querySelectorAll('.timeline details'),d=>d.open)}));
+      } catch (_) {}
+      navigating = true;
+      location.replace(next.href);
+    } catch (_) {
+      // Keep the working page and retry a transient failure just once.
+      if (pending === controller && !secondTry && !document.hidden) {
+        navigating = false;
+        retry = setTimeout(() => check(true), 12000);
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (pending === controller) pending = null;
+    }
+  }
+
+  window.addEventListener('pagehide', pause);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) check();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else check();
+  });
+  window.addEventListener('online', () => { checkedAt = 0; check(); });
+  // Never immediately redirect a second time if a CDN edge is still catching up.
+  if (!arriving) check();
+})();
+</script>
+<meta name="robots" content="index,follow,noimageindex">
+<meta name="author" content="张志宇 Zhiyu Zhang">
+<meta name="theme-color" content="#ffffff">
+<title>Zhiyu Zhang · Synthetic Biology and Metabolic Engineering | UCAS</title>
+<meta name="description" data-zh="张志宇，中国科学院大学生命科学学院硕士研究生。研究大肠杆菌合成虾青素，关注多酶空间组装、酶功能验证与发酵放大。个人主页收录科研成果、实验对比与中英文简历。" content="Zhiyu Zhang is a master’s student at the University of Chinese Academy of Sciences. His research focuses on astaxanthin production in E. coli, enzyme assembly and fermentation scale-up.">
+<meta property="og:title" content="Zhiyu Zhang · Synthetic Biology and Metabolic Engineering">
+<meta property="og:description" content="Zhiyu Zhang is a master’s student at the University of Chinese Academy of Sciences. His research focuses on astaxanthin production in E. coli, enzyme assembly and fermentation scale-up.">
+<link rel="canonical" href="https://realzzy1.github.io/en/">
+<meta property="og:url" content="https://realzzy1.github.io/en/">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="https://realzzy1.github.io/profile-en.jpg?v={{ build }}">
+<meta property="og:image:alt" content="Zhiyu Zhang’s profile card with QR code">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="840">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.png?v=37bd946dd085" type="image/png" sizes="32x32">
+<link rel="icon" href="/mark.svg?v=7c5d57db23b2" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=353b230741fc">
+<link rel="icon" sizes="512x512" href="/icon.png?v=a4bcfdc136ef" type="image/png">
+<link rel="manifest" href="/site.webmanifest?v={{ build }}">
+<meta name="apple-mobile-web-app-title" content="Zhiyu Zhang">
+<link rel="alternate" hreflang="en" href="https://realzzy1.github.io/en/">
+<link rel="alternate" hreflang="zh-CN" href="https://realzzy1.github.io/">
+<link rel="alternate" hreflang="x-default" href="https://realzzy1.github.io/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","url":"https://realzzy1.github.io/en/","mainEntity":{"@type":"Person","name":"Zhiyu Zhang","alternateName":"张志宇","url":"https://realzzy1.github.io/en/","affiliation":{"@type":"CollegeOrUniversity","name":"University of Chinese Academy of Sciences"},"knowsAbout":["Synthetic biology","Metabolic engineering","Astaxanthin"]}}</script>
+<link rel="stylesheet" href="/style.css?v={{ build }}">
+<link rel="stylesheet" href="/protein.css?v={{ build }}">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2.7" y="4.8" width="18.6" height="14.4" rx="3"/><path d="m3.7 6.2 7.1 5.6a2 2 0 0 0 2.4 0l7.1-5.6"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-4.8-4.5L12 15.3l4.8-4.8M3.8 15v3.5a2 2 0 0 0 2 2h12.4a2 2 0 0 0 2-2V15"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.4" height="13" rx="2.5"/><path d="M15.5 5.25A2.25 2.25 0 0 0 13.25 3H5.5A2.5 2.5 0 0 0 3 5.5v7.75a2.25 2.25 0 0 0 2.25 2.25"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 13.9 4-4M8.6 9.1 5 12.7c-5.2 5.2 1.1 11.5 6.3 6.3l3.6-3.6m-5.8-6.8L12.7 5c5.2-5.2 11.5 1.1 6.3 6.3l-3.6 3.6"/></symbol>
+<symbol id="cap" viewBox="0 0 24 24"><path d="m1.4 9.2 10.6-5 10.6 5L12 14.3zM5 11v5.7q7 5.1 14 0V11m3-1.3v6.1"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 11H3v10h18V11h-2"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5M8 10.5h5M10.5 8v5"/></symbol>
+</svg>
+<a href="#research" class="skip" data-en="Skip to research" data-zh="跳到研究内容">Skip to research</a>
+<header id="mast">
+ <div class="wrap bar">
+ <a href="#home" class="brand" aria-label="张志宇 Zhiyu Zhang"><img src="/mark.svg?v=7c5d57db23b2" alt="" width="42" height="42">Zhiyu Zhang</a>
+ <nav id="nav" aria-label="Main navigation">
+  <a href="#home" class="active" aria-current="location" data-hint="首页" data-en="Home" data-zh="首页">Home</a>
+  <a href="#research" data-hint="研究工作" data-en="Research" data-zh="研究">Research</a>
+  <a href="#lab-notes" data-en="Lab Notes" data-zh="实验手记">Lab Notes</a>
+  <a href="#outputs" data-hint="科研成果" data-en="Outputs" data-zh="成果">Outputs</a>
+  <a href="#journey" data-hint="个人经历" data-en="Experience" data-zh="经历">Experience</a>
+  <a href="#recognition" data-hint="荣誉奖励" data-en="Honors" data-zh="荣誉">Honors</a>
+  <a href="#life" data-hint="实验室之外" data-en="Life" data-zh="生活">Life</a>
+  <a href="#contact" class="small-contact" data-hint="联系我" data-en="Contact" data-zh="联系">Contact</a>
+ <i id="nav-line" aria-hidden="true"></i></nav>
+ <div class="actions">
+  <div id="language" role="group" aria-label="Language"><button lang="zh-CN" data-lang="zh" aria-pressed="false" aria-label="中文">中</button><i aria-hidden="true">/</i><button lang="en" data-lang="en" aria-pressed="true" aria-label="English">EN</button></div>
+  <a class="btn dark mail" href="#contact"><svg><use href="#mail"/></svg><span data-en="Contact" data-zh="联系我">Contact</span></a>
+  <button type="button" id="menu" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i><i></i></button>
+ </div>
+ </div>
+<div class="reading" aria-hidden="true"></div></header>
+<main>
+<section class="hero" id="home" aria-labelledby="name">
+ <div class="art"><img class="microbe" data-fallback="/cell-fallback.jpg?v=9caf2abde0a1" alt="An orange-red E. coli cell illustrating microbial astaxanthin production" src="/cell.webp?v=4ed28a6a9816" fetchpriority="high" width="1672" height="941">
+<script>
+(function(photo){
+  if(!photo) return;
+  // The native image stays visible even if the animation bundle fails to load.
+  const jpeg=photo.dataset.fallback;
+  let used=false, failed=false, timer=0, retryCount=0, warm=null;
+  // Some in-app browsers can stall mid-download without firing an error.
+  function slowPath(){
+    if(used || warm || photo.complete || photo.naturalWidth || document.hidden || navigator.onLine===false)return;
+    const backup=warm=new Image();
+    backup.onload=function(){
+      if(!used && !photo.naturalWidth){used=true;photo.src=jpeg}
+      warm=null;
+    };
+    backup.onerror=function(){warm=null};
+    backup.src=jpeg;
+  }
+  const stalled=setTimeout(slowPath,9500);
+  function fallback(){
+    if(photo.naturalWidth || !photo.complete) return;
+    if(!used){
+      used=true;
+      photo.src=jpeg;
+    }else{
+      failed=true;
+      if(!retryCount && !timer)timer=setTimeout(recover,2800);
+    }
+  }
+  function recover(event){
+    clearTimeout(timer);timer=0;
+    if(event && event.type!=='pageshow' && !photo.complete)slowPath();
+    if(!failed || document.hidden || navigator.onLine===false || photo.naturalWidth || !photo.complete)return;
+    failed=false;retryCount++;
+    photo.src=jpeg+'&retry='+Date.now();
+  }
+  photo.addEventListener('load',function(){
+    failed=false;clearTimeout(timer);clearTimeout(stalled);timer=0;
+  });
+  photo.addEventListener('error',fallback);
+  photo.dataset.recovery='inline';
+  window.addEventListener('online',recover);
+  window.addEventListener('pageshow',recover);
+  document.addEventListener('visibilitychange',recover);
+  fallback();
+})(document.querySelector('.microbe'));
+</script>
+ <button class="motion-switch" type="button" hidden aria-label="Pause animation"></button>
+ <button class="specimen" type="button" data-key="cell" aria-haspopup="dialog">
+ <svg class="leader" viewBox="0 0 130 94" aria-hidden="true"><circle cx="7" cy="7" r="6.3" fill="none" stroke="white"/><circle cx="7" cy="7" r="2.6" fill="white"/><path d="m12 12 73 73h44" stroke="#373737" stroke-width="1" fill="none" opacity=".7"/></svg>
+ <span><em>Escherichia coli</em><small data-en="Astaxanthin cell factory" data-zh="虾青素细胞工厂">Astaxanthin cell factory</small></span><b class="plus"><svg><use href="#plus"/></svg></b>
+ </button>
+ </div>
+ <div class="wrap intro">
+ <div class="identity">
+ <p class="kicker field" lang="en" data-hint="合成生物学与代谢工程"><span class="discipline"><span>Synthetic Biology</span> <span>&amp; Metabolic Engineering</span></span></p>
+ <h1 id="name"><span lang="zh-CN">张志宇</span><em lang="en">Zhiyu Zhang</em></h1>
+ <p class="position" data-en="Master’s student, College of Life Sciences" data-zh="中国科学院大学生命科学学院硕士研究生">Master’s student, College of Life Sciences</p>
+ <p class="affil" lang="en">University of Chinese Academy of Sciences</p>
+<p class="lead" data-en="I study how the arrangement of enzymes affects astaxanthin production in E. coli and whether those effects persist at larger scales." data-zh="从酶的空间组装到发酵放大，我研究如何让大肠杆菌更高效地合成虾青素。">I study how the arrangement of enzymes affects astaxanthin production in E. coli and whether those effects persist at larger scales.</p>
+ <div class="ctas">
+ <a class="btn hot" href="#research"><span data-en="Research" data-zh="研究亮点">Research</span><svg aria-hidden="true"><use href="#go"/></svg></a>
+ <a class="btn outline cv" href="/zhiyu-zhang-en.pdf?v={{ build }}" download="Zhiyu-Zhang-CV.pdf"><svg><use href="#download"/></svg><span data-en="English CV · PDF" data-zh="中文简历 · PDF">English CV · PDF</span></a>
+ </div>
+ <div class="highlights"><a href="#data-assembly" data-jump><strong>3.14×</strong><b  data-en="Per gram of dry cells" data-zh="单位干重含量">Per gram of dry cells</b><small  data-en="Two scaffolds vs. none" data-zh="双支架对比无支架">Two scaffolds vs. none</small></a><a href="#data-scale" data-jump><strong>+49.44%</strong><b  data-en="Shake-flask titer" data-zh="摇瓶滴度增幅">Shake-flask titer</b><small  data-en="vs. dual-scaffold control" data-zh="相对双支架对照">vs. dual-scaffold control</small></a><a href="#scale-up" data-jump><strong>50 L</strong><b  data-en="Scale-up" data-zh="发酵放大">Scale-up</b><small  data-en="In progress" data-zh="研究进行中">In progress</small></a></div>
+ </div>
+ </div>
+</section>
+<section class="work section" id="research" aria-labelledby="work-title">
+ <div class="wrap">
+ <div class="sectionhead"><h2 id="work-title" lang="en" class="editorial" data-hint="研究工作">Selected <i>Research</i></h2><a class="question" href="#lab-notes"><span data-en="Which strain produces more?" data-zh="哪株菌更高产？">Which strain produces more?</span><svg aria-hidden="true"><use href="#go"/></svg></a></div>
+ <div class="research-body"><figure class="illustrations" data-selection="assembly"><div class="plates"><button type="button" data-plate="assembly" aria-controls="topic-assembly" aria-pressed="true"><span class="cover protein" aria-hidden="true"><span></span></span><span aria-hidden="true" class="plate-name" data-en="Assembly" data-zh="多酶组装">Assembly</span><span class="for-reader" data-en="Multienzyme assembly" data-zh="多酶空间组装">Multienzyme assembly</span></button>
+<button type="button" data-plate="enzyme" aria-controls="topic-enzyme" aria-pressed="false"><span class="cover pigment" aria-hidden="true"><span></span></span><span aria-hidden="true" class="plate-name" data-en="Enzymes" data-zh="酶挖掘">Enzymes</span><span class="for-reader" data-en="Enzyme discovery and product identification" data-zh="酶挖掘与产物鉴定">Enzyme discovery and product identification</span></button>
+<button type="button" data-plate="scale" aria-controls="topic-scale" aria-pressed="false"><span class="cover tank" aria-hidden="true"><span></span></span><span aria-hidden="true" class="plate-name" data-en="Scale-up" data-zh="发酵放大">Scale-up</span><span class="for-reader" data-en="Metabolic regulation and scale-up" data-zh="代谢调控与发酵放大">Metabolic regulation and scale-up</span></button></div><span class="plate-tools"><button type="button" class="motion-switch" data-motion-toggle="tank" hidden aria-label="Pause animation"></button><button type="button" data-open-protein hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand"/></svg><span  data-en="Explore in 3D" data-zh="查看三维结构">Explore in 3D</span></button></span><figcaption><span data-caption="assembly"><span  data-en="Example · PDB 2VNP" data-zh="结构示例 · PDB 2VNP">Example · PDB 2VNP</span><a href="#data-assembly" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></span><span data-caption="enzyme" hidden><span  data-en="Carotenoid illustration" data-zh="类胡萝卜素溶液示意">Carotenoid illustration</span><a href="#data-enzyme" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></span><span data-caption="scale" hidden><span  data-en="Bioreactor illustration" data-zh="发酵罐动态示意">Bioreactor illustration</span><a href="#data-scale" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></span><span data-caption="" hidden><span  data-en="Select an illustration to explore the research" data-zh="选择一张图查看研究">Select an illustration to explore the research</span></span></figcaption></figure><div class="topics"><details id="topic-assembly" class="topic" open><summary><b data-en="Multienzyme assembly" data-zh="多酶空间组装">Multienzyme assembly</b><span class="result"><strong>3.14×</strong><span data-en="Astaxanthin per gram of dry cells with two scaffolds versus none" data-zh="双支架与无支架的单位干重含量比">Astaxanthin per gram of dry cells with two scaffolds versus none</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><div class="mobile-plate"><span class="cover protein" aria-hidden="true"><span></span></span><button type="button" data-open-protein hidden aria-haspopup="dialog"><svg aria-hidden="true"><use href="#expand"/></svg><span  data-en="Explore in 3D" data-zh="查看三维结构">Explore in 3D</span></button></div><div class="mobile-credit"><span  data-en="Example · PDB 2VNP" data-zh="结构示例 · PDB 2VNP">Example · PDB 2VNP</span><a href="#data-assembly" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></div><h3 data-en="Does enzyme placement affect how much astaxanthin a cell makes?" data-zh="酶的位置变了，虾青素含量也会变吗？">Does enzyme placement affect how much astaxanthin a cell makes?</h3><p  data-en="I used two protein scaffolds to bring pairs of enzymes together. When I switched the positions of the scaffolds, the cells accumulated different amounts of astaxanthin. Here I compare the dual-scaffold strain with a scaffold-free control." data-zh="我用两套蛋白支架组织催化相邻反应的酶。调换支架的位置，细胞积累的虾青素也随之改变。下图比较双支架组与无支架对照。">I used two protein scaffolds to bring pairs of enzymes together. When I switched the positions of the scaffolds, the cells accumulated different amounts of astaxanthin. Here I compare the dual-scaffold strain with a scaffold-free control.</p><div id="data-assembly" class="research-data" tabindex="-1"><figure class="comparison"><figcaption  data-en="Astaxanthin content · mg/g dry cell weight" data-zh="虾青素含量 · mg/g 干菌体">Astaxanthin content · mg/g dry cell weight</figcaption><div class="evidence-row" style="--amount:28.5714%"><span  data-en="No scaffold" data-zh="无支架对照">No scaffold</span><strong>4.00</strong><span class="barline" aria-hidden="true"></span></div><div class="evidence-row" style="--amount:89.6429%"><span  data-en="Two scaffolds" data-zh="双支架组">Two scaffolds</span><strong>12.55</strong><span class="barline" aria-hidden="true"></span></div><p class="context" data-en="The dual-scaffold strain accumulated 8.55 mg more astaxanthin per gram of dry cells, or 3.14 times as much as the scaffold-free control." data-zh="双支架组每克干菌体多积累了 8.55 mg 虾青素，含量是无支架组的 3.14 倍。">The dual-scaffold strain accumulated 8.55 mg more astaxanthin per gram of dry cells, or 3.14 times as much as the scaffold-free control.</p></figure></div><p  data-en="To understand the difference, I looked at predicted protein structures, fluorescence images and astaxanthin measurements. The images show where the proteins are, but they can’t tell me whether an intermediate passes directly from one enzyme to the next." data-zh="我结合结构预测、荧光成像和产物定量来解释差异。成像能显示蛋白质的位置，但仅凭位置还无法判断中间产物是否在两种酶之间直接传递。">To understand the difference, I looked at predicted protein structures, fluorescence images and astaxanthin measurements. The images show where the proteins are, but they can’t tell me whether an intermediate passes directly from one enzyme to the next.</p><div class="model-note" data-en="The 3D viewer shows a published structure of IDI (PDB 2VNP), one of the enzymes I study." data-zh="三维视图展示了我研究的酶之一 IDI 的公开结构（PDB 2VNP）。">The 3D viewer shows a published structure of IDI (PDB 2VNP), one of the enzymes I study.</div><div class="topic-links"><button type="button" class="copy-topic" data-topic="assembly"><svg aria-hidden="true"><use href="#link"/></svg><span  data-en="Copy study link" data-zh="复制本项链接">Copy study link</span></button><span role="status"></span></div></div></details>
+<details id="topic-enzyme" class="topic" ><summary><b data-en="Enzyme discovery and product identification" data-zh="酶挖掘与产物鉴定">Enzyme discovery and product identification</b><span class="result"><strong>+23.09%</strong><span data-en="Increase in astaxanthin per gram of dry cells after switching hydroxylases" data-zh="更换羟化酶后的单位干重含量增幅">Increase in astaxanthin per gram of dry cells after switching hydroxylases</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><div class="mobile-plate"><span class="cover pigment" aria-hidden="true"><span></span></span></div><div class="mobile-credit"><span  data-en="Carotenoid illustration" data-zh="类胡萝卜素溶液示意">Carotenoid illustration</span><a href="#data-enzyme" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></div><h3 data-en="Do enzymes with the same name always yield the same products?" data-zh="名称相同的酶，得到的产物也一样吗？">Do enzymes with the same name always yield the same products?</h3><p  data-en="I selected two candidate hydroxylases based on their sequences and structures and compared them with the original enzyme in the same batch. With one candidate, astaxanthin content per gram of dry cells rose by 23.09%, and the all-trans form accounted for a larger share of the peak area." data-zh="我根据序列与结构筛出两种候选羟化酶，与原酶同批比较。换用其中一种后，每克干菌体的虾青素含量提高了 23.09%，全反式峰面积占比也随之上升。">I selected two candidate hydroxylases based on their sequences and structures and compared them with the original enzyme in the same batch. With one candidate, astaxanthin content per gram of dry cells rose by 23.09%, and the all-trans form accounted for a larger share of the peak area.</p><div id="data-enzyme" class="research-data" tabindex="-1"><figure class="comparison"><figcaption  data-en="Astaxanthin per gram of dry cells · relative index" data-zh="单位干重虾青素含量 · 相对指数">Astaxanthin per gram of dry cells · relative index</figcaption><div class="evidence-row" style="--amount:74.0741%"><span  data-en="Original enzyme" data-zh="原羟化酶">Original enzyme</span><strong>100</strong><span class="barline" aria-hidden="true"></span></div><div class="evidence-row" style="--amount:91.1778%"><span  data-en="Candidate enzyme" data-zh="候选羟化酶">Candidate enzyme</span><strong>123.09</strong><span class="barline" aria-hidden="true"></span></div><p class="context" data-en="Both strains were tested in the same batch without scaffolds. The value for the strain with the original enzyme is set to 100." data-zh="以同批无支架组的原酶为 100，比较每克干菌体的含量。">Both strains were tested in the same batch without scaffolds. The value for the strain with the original enzyme is set to 100.</p></figure><figure class="comparison"><figcaption  data-en="All-trans astaxanthin · share of total peak area" data-zh="全反式虾青素 · 色谱峰面积占比">All-trans astaxanthin · share of total peak area</figcaption><div class="evidence-row" style="--amount:75.5500%"><span  data-en="Original enzyme" data-zh="原羟化酶">Original enzyme</span><strong>75.55%</strong><span class="barline" aria-hidden="true"></span></div><div class="evidence-row" style="--amount:88.9700%"><span  data-en="Candidate enzyme" data-zh="候选羟化酶">Candidate enzyme</span><strong>88.97%</strong><span class="barline" aria-hidden="true"></span></div><p class="context" data-en="The share of total peak area attributed to all-trans astaxanthin rose by 13.42 percentage points." data-zh="全反式峰面积占比增加了 13.42 个百分点。">The share of total peak area attributed to all-trans astaxanthin rose by 13.42 percentage points.</p></figure></div><p  data-en="Chiral chromatography confirmed that the main product was (3S,3′S)-astaxanthin. “All-trans” describes the geometry of the double bonds, while 3S and 3′S specify the configurations of the two chiral centers." data-zh="手性色谱进一步确认主产物为 (3S,3′S)-虾青素。全反式描述双键的几何构型，3S 和 3′S 描述两个手性中心。">Chiral chromatography confirmed that the main product was (3S,3′S)-astaxanthin. “All-trans” describes the geometry of the double bonds, while 3S and 3′S specify the configurations of the two chiral centers.</p><div class="topic-links"><button type="button" class="copy-topic" data-topic="enzyme"><svg aria-hidden="true"><use href="#link"/></svg><span  data-en="Copy study link" data-zh="复制本项链接">Copy study link</span></button><span role="status"></span></div></div></details>
+<details id="topic-scale" class="topic" ><summary><b data-en="Metabolic regulation and scale-up" data-zh="代谢调控与发酵放大">Metabolic regulation and scale-up</b><span class="result"><strong>+49.44%</strong><span data-en="Shake-flask titer" data-zh="摇瓶滴度增幅，相对双支架对照">Shake-flask titer</span></span><i aria-hidden="true"></i></summary>
+<div class="essay"><div class="mobile-plate"><span class="cover tank" aria-hidden="true"><span></span></span><button type="button" class="motion-switch" data-motion-toggle="tank" hidden aria-label="Pause animation"></button></div><div class="mobile-credit"><span  data-en="Bioreactor illustration" data-zh="发酵罐动态示意">Bioreactor illustration</span><a href="#data-scale" class="to-proof" data-evidence><span  data-en="Compare data" data-zh="看数据对比">Compare data</span><svg aria-hidden="true"><use href="#go"/></svg></a></div><h3 data-en="Does the improvement in shake flasks carry over to a bioreactor?" data-zh="摇瓶里的优势，到了发酵罐还能保留吗？">Does the improvement in shake flasks carry over to a bioreactor?</h3><p  data-en="I compared cofactor levels in six engineered strains and studied how precursor and cofactor supply affected astaxanthin accumulation. In shake flasks, the strain with adjusted supply reached a titer 49.44% higher than the dual-scaffold control." data-zh="我比较了六株工程菌的辅酶水平，并考察前体与辅酶供给对虾青素积累的影响。在摇瓶中，供给调控组的滴度比双支架对照高 49.44%。">I compared cofactor levels in six engineered strains and studied how precursor and cofactor supply affected astaxanthin accumulation. In shake flasks, the strain with adjusted supply reached a titer 49.44% higher than the dual-scaffold control.</p><div id="data-scale" class="research-data" tabindex="-1"><figure class="comparison"><figcaption  data-en="Astaxanthin titer in shake flasks · relative index" data-zh="摇瓶虾青素滴度 · 相对指数">Astaxanthin titer in shake flasks · relative index</figcaption><div class="evidence-row" style="--amount:62.5000%"><span  data-en="Dual-scaffold control" data-zh="双支架对照">Dual-scaffold control</span><strong>100</strong><span class="barline" aria-hidden="true"></span></div><div class="evidence-row" style="--amount:93.4000%"><span  data-en="Adjusted supply" data-zh="供给调控组">Adjusted supply</span><strong>149.44</strong><span class="barline" aria-hidden="true"></span></div><p class="context" data-en="These results are for shake flasks only. Titers are expressed relative to the single-plasmid, dual-scaffold control, set to 100." data-zh="按每升培养液计算，以双支架单质粒对照为 100。此处仅比较摇瓶结果。">These results are for shake flasks only. Titers are expressed relative to the single-plasmid, dual-scaffold control, set to 100.</p></figure></div><div id="scale-up" tabindex="-1"><h3 data-en="Scaling up to 50 L" data-zh="50 L 发酵放大">Scaling up to 50 L</h3><span class="phase" data-en="In progress" data-zh="研究进行中">In progress</span><p data-en="I tracked cell growth and pigment accumulation across multiple runs in 5 L and 10 L bioreactors. We’re now testing whether we can reproduce the results consistently at 50 L." data-zh="我在多轮 5 L 和 10 L 发酵中跟踪菌体生长和色素积累。目前，我们正在开展 50 L 放大研究，考察不同批次的结果能否稳定重现。">I tracked cell growth and pigment accumulation across multiple runs in 5 L and 10 L bioreactors. We’re now testing whether we can reproduce the results consistently at 50 L.</p></div><div class="topic-links"><button type="button" class="copy-topic" data-topic="scale"><svg aria-hidden="true"><use href="#link"/></svg><span  data-en="Copy study link" data-zh="复制本项链接">Copy study link</span></button><span role="status"></span></div></div></details></div></div>
+ </div>
+</section>
+<section id="lab-notes" class="notebook" aria-labelledby="note-title">
+<div class="wrap note-inner">
+ <div class="note-text">
+ <div class="kicker field" lang="en" data-hint="实验手记">Lab Notes</div>
+ <h2 id="note-title" data-en="Which strain produces more astaxanthin?" data-zh="哪株菌更高产？">Which strain produces more astaxanthin?</h2>
+ <p data-en="Something surprised me when I looked at the chromatography results. The single-scaffold strain produced more astaxanthin per liter of broth, but the dual-scaffold strain accumulated more per gram of dry cells." data-zh="看色谱结果时，我碰到过一件有意思的事。按每升发酵液算，单支架组产的虾青素更多。换成每克干菌体，双支架组却占了上风。">Something surprised me when I looked at the chromatography results. The single-scaffold strain produced more astaxanthin per liter of broth, but the dual-scaffold strain accumulated more per gram of dry cells.</p>
+ <p data-en="Now I look at biomass, astaxanthin content per gram of dry cells and titer together before deciding whether to focus on cell growth or pigment accumulation." data-zh="从那以后，我习惯把生物量、单位菌体含量和发酵液滴度放在一起看，再判断下一步该关注细胞生长，还是产物积累。">Now I look at biomass, astaxanthin content per gram of dry cells and titer together before deciding whether to focus on cell growth or pigment accumulation.</p>
+ </div>
+ <div class="data-view">
+ <h3 class="chart-label" data-en="One scaffold vs. two" data-zh="单支架与双支架的对比">One scaffold vs. two</h3>
+ <div class="switches" role="group" aria-label="Compare measurements">
+ <button aria-pressed="true" data-metric="0" data-en="Per liter" data-zh="每升发酵液">Per liter</button>
+ <button aria-pressed="false" data-metric="1" data-en="Per gram" data-zh="每克干菌体">Per gram</button>
+ <button aria-pressed="false" data-metric="2" data-en="Cell density" data-zh="菌体密度">Cell density</button>
+ </div>
+ <div class="plot" aria-live="polite" aria-atomic="true">
+ <div id="measure">Astaxanthin titer · mg/L</div>
+ <div class="pair"><div><span data-en="One scaffold" data-zh="单支架组">One scaffold</span><strong><span aria-hidden="true" class="value">12.20</span><span class="for-reader">12.20</span></strong></div><div class="track"><i></i></div></div>
+ <div class="pair"><div><span data-en="Two scaffolds" data-zh="双支架组">Two scaffolds</span><strong><span aria-hidden="true" class="value">10.07</span><span class="for-reader">10.07</span></strong></div><div class="track"><i></i></div></div>
+ <small id="reading">The single-scaffold strain produced 2.13 mg more per liter.</small>
+ </div>
+ </div>
+</div>
+</section>
+<section id="outputs" class="section" aria-labelledby="outputs-title">
+<div class="wrap">
+ <div class="sectionhead"><h2 id="outputs-title" lang="en" class="editorial" data-hint="科研成果">Research <i>Outputs</i></h2></div>
+ <div class="record">
+ <div class="place"><figure><img loading="lazy" src="/platform.webp?v=18a44075aa40" width="850" height="566" alt="Entrance to the Weiqiao synthetic biology platform" data-alt-zh="魏桥国科合成生物技术平台入口" data-alt-en="Entrance to the Weiqiao synthetic biology platform"><figcaption data-en="Joint training in Binzhou" data-zh="联合培养地 · 滨州">Joint training in Binzhou</figcaption></figure></div>
+ <ul>
+ <li><span><b data-en="Microbial carotenoid production platform" data-zh="类胡萝卜素微生物合成平台">Microbial carotenoid production platform</b><small data-en="I helped develop the platform and prepare the patent application. Weiqiao Group is now working to commercialize the technology." data-zh="我参与了平台研发和专利申请，魏桥集团正在推进成果转化。">I helped develop the platform and prepare the patent application. Weiqiao Group is now working to commercialize the technology.</small></span><span data-en="Invention patent application" data-zh="发明专利申请">Invention patent application</span></li>
+ <li><span><b data-en="Astaxanthin-producing strain" data-zh="虾青素生产菌株">Astaxanthin-producing strain</b><small data-en="I compared the selected strain with its parent in the same batch. Astaxanthin titer was 16.88% higher and the amount per gram of dry cells was 27.68% higher." data-zh="我将筛得的菌株与亲本同批比较。虾青素滴度提高了 16.88%，单位菌体干重的虾青素含量提高了 27.68%。">I compared the selected strain with its parent in the same batch. Astaxanthin titer was 16.88% higher and the amount per gram of dry cells was 27.68% higher.</small></span><span data-en="Strain deposited for patent purposes" data-zh="已完成专利保藏">Strain deposited for patent purposes</span></li>
+ <li><span><b data-en="Laboratory reagent bottle" data-zh="生物试剂瓶">Laboratory reagent bottle</b><small  data-en="I helped prepare the design patent application for this reagent bottle." data-zh="我参与了生物试剂瓶外观设计专利的申请工作。">I helped prepare the design patent application for this reagent bottle.</small></span><span data-en="Design patent application" data-zh="外观设计专利申请">Design patent application</span></li>
+ </ul>
+ </div>
+</div></section>
+<section id="journey" class="section" aria-labelledby="journey-title">
+<div class="wrap">
+ <div class="sectionhead"><h2 id="journey-title" lang="en" class="editorial" data-hint="教育与科研经历">Education <i>&amp; Experience</i></h2></div>
+ <div class="journey-layout">
+ <div class="bio">
+  <div class="byline"><img src="/zhiyu.webp?v=50da19c2a563" width="301" height="420" alt="Zhiyu Zhang" data-alt-zh="张志宇" data-alt-en="Zhiyu Zhang" loading="lazy"><div><b data-en="Zhiyu Zhang" data-zh="张志宇">Zhiyu Zhang</b><span data-en="College of Life Sciences, UCAS" data-zh="中国科学院大学 · 生命科学学院">College of Life Sciences, UCAS</span><a href="#life"><span data-en="Beyond the lab" data-zh="实验室之外">Beyond the lab</span><svg><use href="#go"/></svg></a></div></div>
+ <p data-en="As an undergraduate studying microbial degradation, I measured a fungus’s enzyme activity before identifying the species. In my work on enzyme discovery, I do the reverse. I start with a sequence, then test which reactions the enzyme can catalyze." data-zh="本科做微生物降解研究时，我先看到真菌的酶活，再去查它是谁。现在做酶挖掘，顺序刚好倒过来。先拿到一条序列，再去验证它能催化什么反应。">As an undergraduate studying microbial degradation, I measured a fungus’s enzyme activity before identifying the species. In my work on enzyme discovery, I do the reverse. I start with a sequence, then test which reactions the enzyme can catalyze.</p>
+ <a class="cv plain" href="/zhiyu-zhang-en.pdf?v={{ build }}" download="Zhiyu-Zhang-CV.pdf"><svg><use href="#download"/></svg><span data-en="Download English CV · PDF" data-zh="下载中文简历 · PDF">Download English CV · PDF</span></a>
+ </div>
+ <div class="timeline">
+ <details open>
+ <summary><span class="date" data-en="Master’s research · Joint training" data-zh="硕士阶段 · 联合培养">Master’s research · Joint training</span><b data-en="Binzhou Weiqiao &amp; UCAS Advanced Technology Research Institute" data-zh="滨州魏桥国科高等技术研究院">Binzhou Weiqiao &amp; UCAS Advanced Technology Research Institute</b><span class="job" data-en="Synthetic biology platform" data-zh="合成生物学平台">Synthetic biology platform</span><i></i></summary>
+ <div><p data-en="Under the guidance of Yongsheng Ding and Jianqiang Lin, I engineer E. coli to produce astaxanthin and study high-density fermentation. My work takes me from comparing protein structures on a computer to screening strains and identifying products by chromatography in the lab. At the bioreactor, I track cell growth and pigment accumulation." data-zh="在丁永胜、林建强两位老师指导下，我开展大肠杆菌虾青素细胞工厂构建与高密度发酵研究。我在计算机上比较蛋白质结构，在实验室筛选菌株、用色谱鉴定产物，再到发酵罐旁跟踪菌体生长和色素积累。">Under the guidance of Yongsheng Ding and Jianqiang Lin, I engineer E. coli to produce astaxanthin and study high-density fermentation. My work takes me from comparing protein structures on a computer to screening strains and identifying products by chromatography in the lab. At the bioreactor, I track cell growth and pigment accumulation.</p>
+ <p data-en="I’ve also studied indigo, tagatose and recombinant spider silk proteins. The indigo project gave me a chance to work with a textile team on dyeing fabrics with microbially produced indigo." data-zh="我也参与了靛蓝、塔格糖和重组蛛丝蛋白的研究。其中，靛蓝项目让我有机会与纺织团队合作，探索微生物合成的染料在面料上的应用。">I’ve also studied indigo, tagatose and recombinant spider silk proteins. The indigo project gave me a chance to work with a textile team on dyeing fabrics with microbially produced indigo.</p></div>
+ </details>
+ <details>
+ <summary><span class="date" data-en="Sep 2024 – Jun 2027 (expected)" data-zh="2024.09 — 2027.06（预计）">Sep 2024 – Jun 2027 (expected)</span><b data-en="University of Chinese Academy of Sciences" data-zh="中国科学院大学">University of Chinese Academy of Sciences</b><span class="job" data-en="College of Life Sciences · M.Eng. candidate in Biology and Medicine" data-zh="生命科学学院 · 生物与医药 · 工程硕士在读">College of Life Sciences · M.Eng. candidate in Biology and Medicine</span><span class="grade">GPA 3.78 / 4.00</span><i></i></summary>
+ <div><p data-en="In my first year, I helped develop microfluidic models of atherosclerosis and lung tissue for drug screening and efficacy testing." data-zh="研一时，我参与动脉粥样硬化与肺组织微流控芯片模型的构建，探索体外模型在药物筛选与药效评价中的应用。">In my first year, I helped develop microfluidic models of atherosclerosis and lung tissue for drug screening and efficacy testing.</p>
+ <p data-en="As the event coordinator for our class’s Youth League branch, I planned and hosted activities with my classmates. Our branch received the May Fourth Red Flag award." data-zh="我担任班级团支部组织委员，和同学们一起组织、主持活动。我们所在的团支部获评“五四红旗团支部”。">As the event coordinator for our class’s Youth League branch, I planned and hosted activities with my classmates. Our branch received the May Fourth Red Flag award.</p></div>
+ </details>
+ <details>
+ <summary><span class="date" data-en="Sep 2020 – Jun 2024" data-zh="2020.09 — 2024.06">Sep 2020 – Jun 2024</span><b data-en="Northeast Agricultural University" data-zh="东北农业大学">Northeast Agricultural University</b><span class="job" data-en="College of Life Sciences · Bachelor’s degree in Pharmaceutical Engineering" data-zh="生命科学学院 · 制药工程 · 学士">College of Life Sciences · Bachelor’s degree in Pharmaceutical Engineering</span><i></i></summary>
+ <div><p data-en="I led a team that expressed and purified recombinant mouse FGF21 and confirmed its identity by Western blotting. In a separate project on microbial degradation, I used enzyme assays and ITS sequence analysis to identify a Penicillium strain with endoglucanase activity." data-zh="我担任小鼠 FGF21 重组表达与鉴定实验组长，带领小组完成蛋白表达、纯化与免疫印迹鉴定。在微生物降解研究中，我结合酶活测定与 ITS 序列分析，鉴定出一株具有内切葡聚糖酶活性的青霉属菌株。">I led a team that expressed and purified recombinant mouse FGF21 and confirmed its identity by Western blotting. In a separate project on microbial degradation, I used enzyme assays and ITS sequence analysis to identify a Penicillium strain with endoglucanase activity.</p>
+ <p data-en="As a member of the student science and innovation committee, I helped organize several campus competitions." data-zh="我曾任科创部委员，组织多项校园科创赛事。">As a member of the student science and innovation committee, I helped organize several campus competitions.</p></div>
+ </details>
+ </div>
+ </div>
+<div class="techniques"><h3 lang="en" class="editorial">Research <i>Methods</i></h3><ul><li><b  data-en="Synthetic biology" data-zh="合成生物学">Synthetic biology</b><span  data-en="Microbial cell factories" data-zh="微生物细胞工厂">Microbial cell factories</span></li><li><b  data-en="Metabolic engineering" data-zh="代谢工程">Metabolic engineering</b><span  data-en="Metabolic pathways and product accumulation" data-zh="代谢通路与产物积累">Metabolic pathways and product accumulation</span></li><li><b  data-en="Protein structure analysis" data-zh="蛋白质结构分析">Protein structure analysis</b><span  data-en="Sequence alignment and structure prediction" data-zh="序列比对与结构预测">Sequence alignment and structure prediction</span></li><li><b  data-en="Fermentation and scale-up" data-zh="发酵与放大">Fermentation and scale-up</b><span  data-en="Shake-flask and bioreactor studies" data-zh="摇瓶与发酵罐试验">Shake-flask and bioreactor studies</span></li><li><b  data-en="Chromatography" data-zh="色谱分析">Chromatography</b><span  data-en="HPLC quantification and chiral analysis" data-zh="HPLC 定量与手性鉴定">HPLC quantification and chiral analysis</span></li><li><b  data-en="Data analysis" data-zh="数据分析">Data analysis</b><span  data-en="Batch comparisons and data visualization" data-zh="批次比较与数据可视化">Batch comparisons and data visualization</span></li></ul></div>
+</div>
+</section>
+<section class="section recognition" id="recognition" aria-labelledby="recognition-title">
+ <div class="wrap">
+ <div class="sectionhead"><h2 id="recognition-title" lang="en" class="editorial" data-hint="荣誉奖励">Honors <i>&amp; Awards</i></h2></div>
+ <div class="record honors">
+  <div class="archive">
+   
+   <p data-en="I received the First-Class Academic Scholarship at UCAS. As an undergraduate, I won awards in English vocabulary competitions three years in a row." data-zh="我在国科大获得了一等学业奖学金。本科时，我连续三年在英语词汇竞赛中获奖。">I received the First-Class Academic Scholarship at UCAS. As an undergraduate, I won awards in English vocabulary competitions three years in a row.</p>
+   <a href="/merit.webp?v=f17f30585e84" class="folio" aria-haspopup="dialog">
+    <span class="papers"><img loading="lazy" src="/thumb-neau-2022.webp?v=4ed557acb88e" width="1300" height="959" alt=""><img loading="lazy" src="/merit.webp?v=f17f30585e84" width="1260" height="898" alt=""></span>
+    <span class="folio-label"><span data-en="Browse 7 certificates" data-zh="翻阅 7 张证书">Browse 7 certificates</span><svg aria-hidden="true"><use href="#go"/></svg></span>
+   </a>
+  </div>
+  <ul class="register"><li><a href="https://bio.ucas.ac.cn/index.php/tzgg/76659-2025-5" target="_blank" rel="noopener noreferrer"><span class="year">2025</span><span class="award-title"><b data-en="First-Class Academic Scholarship, UCAS" data-zh="中国科学院大学一等学业奖学金">First-Class Academic Scholarship, UCAS</b></span><span class="open-icon"><span class="for-reader" data-en="View university announcement" data-zh="查看公示">View university announcement</span><svg aria-hidden="true"><use href="#out"/></svg></span></a></li>
+<li><a data-slug="merit" data-thumb="/thumb-merit.webp?v=b2372a44a040" href="/merit.webp?v=f17f30585e84" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Merit Student, UCAS" data-zh="中国科学院大学三好学生">Merit Student, UCAS</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="service" data-thumb="/thumb-service.webp?v=00dff034ed32" href="/service.webp?v=3f565826dbdf" data-set="awards" aria-haspopup="dialog"><span class="year">2024 – 2025</span><span class="award-title"><b data-en="Outstanding Youth League Member, UCAS" data-zh="中国科学院大学优秀共青团员">Outstanding Youth League Member, UCAS</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="neau-2023" data-thumb="/thumb-neau-2023.webp?v=4208d041653b" href="/neau-2023.webp?v=d1e573b7c550" data-set="awards" aria-haspopup="dialog"><span class="year">2022 – 2023</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU" data-zh="东北农业大学“五好学生”称号及奖学金">Award and Scholarship for All-Round Excellence, NEAU</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="neau-2022" data-thumb="/thumb-neau-2022.webp?v=4ed557acb88e" href="/neau-2022.webp?v=4e9726e57b5e" data-set="awards" aria-haspopup="dialog"><span class="year">2021 – 2022</span><span class="award-title"><b data-en="Award and Scholarship for All-Round Excellence, NEAU" data-zh="东北农业大学“五好学生”称号及奖学金">Award and Scholarship for All-Round Excellence, NEAU</b></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="vocab-2023" data-thumb="/thumb-vocab-2023.webp?v=3701b743d110" href="/vocab-2023.webp?v=5652812be0c0" data-set="awards" aria-haspopup="dialog"><span class="year">2023.06</span><span class="award-title"><b data-en="National English Vocabulary Competition for College Students" data-zh="全国大学生英语词汇能力大赛">National English Vocabulary Competition for College Students</b><small data-en="Second Prize, Provincial Round" data-zh="省级二等奖">Second Prize, Provincial Round</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="naev-2022" data-thumb="/thumb-naev-2022.webp?v=5c4c0c841a75" href="/naev-2022.webp?v=e7ada5085e3c" data-set="awards" aria-haspopup="dialog"><span class="year">2022.05</span><span class="award-title"><b data-en="7th National Academic English Vocabulary Competition" data-zh="第七届全国学术英语词汇竞赛">7th National Academic English Vocabulary Competition</b><small data-en="Second Prize, Undergraduate Division" data-zh="本科生组二等奖">Second Prize, Undergraduate Division</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li>
+<li><a data-slug="vocab-2021" data-thumb="/thumb-vocab-2021.webp?v=c03a6521b6af" href="/vocab-2021.webp?v=cfdda985f641" data-set="awards" aria-haspopup="dialog"><span class="year">2021.05</span><span class="award-title"><b data-en="National English Vocabulary Competition for College Students" data-zh="全国大学生英语词汇能力大赛">National English Vocabulary Competition for College Students</b><small data-en="Second Prize, Provincial Round" data-zh="省级二等奖">Second Prize, Provincial Round</small></span><span class="open-icon"><span class="for-reader" data-en="View certificate" data-zh="查看证书">View certificate</span><svg aria-hidden="true"><use href="#expand"/></svg></span></a></li></ul>
+ </div>
+ </div>
+</section>
+<section id="life" class="section life" aria-labelledby="life-title">
+ <div class="wrap">
+  <div class="life-intro">
+  <div class="sectionhead"><h2 id="life-title" lang="en" class="editorial" data-hint="实验室之外">Beyond <i>the Lab</i></h2></div>
+  <p data-en="At UCAS, I organized events with my classmates and volunteered for campus cleanups and community projects. In Binzhou, I joined my colleagues for a spring outing. When I have a free evening, I put on my reflective vest and head out for a run." data-zh="在国科大，我和同学们一起组织班级活动，也参加过校园清扫和社区志愿服务。到了滨州，春天和同事一起踏青，晚上有空就穿上反光背心，出门跑一圈。">At UCAS, I organized events with my classmates and volunteered for campus cleanups and community projects. In Binzhou, I joined my colleagues for a spring outing. When I have a free evening, I put on my reflective vest and head out for a run.</p>
+  </div>
+  <div class="album"><figure class="moment spring"><a data-slug="spring" data-thumb="/thumb-spring.webp?v=e445625a5e23" href="/spring.webp?v=9cabbf9807ea" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/spring.webp?v=9cabbf9807ea" alt="Colleagues walking along a tree-lined track on a spring outing" data-alt-zh="春日里，研究院的队伍沿着跑道前行" data-alt-en="Colleagues walking along a tree-lined track on a spring outing" width="1050" height="788" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Spring in Binzhou" data-zh="滨州的春天">Spring in Binzhou</b><span data-en="Off we go, with the institute flag out in front." data-zh="院旗在前，一起出发。">Off we go, with the institute flag out in front.</span></span>
+ </a></figure>
+<figure class="moment campus"><a data-slug="campus" data-thumb="/thumb-campus.webp?v=3afcde8fb972" href="/campus.webp?v=fe715c189fe4" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/campus.webp?v=fe715c189fe4" alt="Seven students on the steps of a campus building at night" data-alt-zh="夜晚的校园里，七位同学在台阶上合影" data-alt-en="Seven students on the steps of a campus building at night" width="900" height="1201" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Evening at UCAS" data-zh="国科大的夜晚">Evening at UCAS</b><span data-en="The lights are still on, and we’re all smiles." data-zh="灯还亮着，一起笑一个。">The lights are still on, and we’re all smiles.</span></span>
+ </a></figure>
+<figure class="moment friends"><a data-slug="friends" data-thumb="/thumb-friends.webp?v=7d8fec777000" href="/friends.webp?v=549d7d8c3627" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/friends.webp?v=549d7d8c3627" alt="Friends gathered around a hot pot" data-alt-zh="朋友们围坐在热气腾腾的火锅旁" data-alt-en="Friends gathered around a hot pot" width="1080" height="810" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Around the table" data-zh="围炉">Around the table</b><span data-en="We squeezed in for a photo while the hot pot was still bubbling." data-zh="锅还热着，先挤进镜头。">We squeezed in for a photo while the hot pot was still bubbling.</span></span>
+ </a></figure>
+<figure class="moment mirror"><a data-slug="mirror" data-thumb="/thumb-mirror.webp?v=d7f14f5b3b1d" href="/mirror.webp?v=f4974a95d52e" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/mirror.webp?v=f4974a95d52e" alt="A mirror selfie in a white double-breasted work uniform" data-alt-zh="兼职时穿白色双排扣上衣的镜中自拍" data-alt-en="A mirror selfie in a white double-breasted work uniform" width="742" height="990" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="My part-time job" data-zh="兼职时光">My part-time job</b><span data-en="I traded my lab coat for a double-breasted uniform." data-zh="白大褂换成了双排扣。">I traded my lab coat for a double-breasted uniform.</span></span>
+ </a></figure>
+<figure class="moment smile"><a data-slug="smile" data-thumb="/thumb-smile.webp?v=4b3a73da943c" href="/smile.webp?v=07e362ae0244" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/smile.webp?v=07e362ae0244" alt="Zhiyu wearing a jacket with a small yellow smiley face" data-alt-zh="张志宇抿着嘴，外套上有个黄色笑脸" data-alt-en="Zhiyu wearing a jacket with a small yellow smiley face" width="786" height="1050" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Two smiles" data-zh="和笑脸合个影">Two smiles</b><span data-en="The smiley face on my jacket looks more relaxed than I do." data-zh="这一张，衣服上的笑脸比我自然。">The smiley face on my jacket looks more relaxed than I do.</span></span>
+ </a></figure>
+<figure class="moment evening"><a data-slug="evening" data-thumb="/thumb-evening.webp?v=329f179a09fd" href="/evening.webp?v=ffe6af95c311" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/evening.webp?v=ffe6af95c311" alt="Zhiyu wearing a reflective vest on a night run" data-alt-zh="张志宇在夜跑时穿着红色反光背心" data-alt-en="Zhiyu wearing a reflective vest on a night run" width="786" height="1050" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Night runs" data-zh="夜跑">Night runs</b><span data-en="With the wind at my back, I feel like I could run forever." data-zh="御风前行，身轻如燕三千里。">With the wind at my back, I feel like I could run forever.</span></span>
+ </a></figure>
+<figure class="moment training"><a data-slug="training" data-thumb="/thumb-training.webp?v=9a861efcc267" href="/training.jpg?v=115eac4063e6" data-set="photos" aria-haspopup="dialog">
+ <span class="shot"><img src="/training.jpg?v=115eac4063e6" alt="Zhiyu taking a mirror selfie after an arm workout" data-alt-zh="张志宇在镜前记录手臂训练的变化" data-alt-en="Zhiyu taking a mirror selfie after an arm workout" width="1280" height="960" loading="lazy" decoding="async"><i><svg aria-hidden="true"><use href="#expand"/></svg></i></span>
+ <span class="under"><b data-en="Strength training" data-zh="力量训练">Strength training</b><span data-en="Every so often, I take a photo to see how far I’ve come." data-zh="偶尔也记录一下训练的成果。">Every so often, I take a photo to see how far I’ve come.</span></span>
+ </a></figure></div>
+ </div>
+</section>
+</main>
+<footer id="contact">
+<div class="wrap">
+<div class="contact-main">
+ <div><h2 class="editorial" lang="en" data-hint="联系我">Get in <i>Touch</i></h2><p data-en="I’d love to hear from you if you’re interested in enzyme catalysis, microbial biosynthesis or fermentation scale-up." data-zh="欢迎和我聊聊酶催化、微生物合成与发酵放大。">I’d love to hear from you if you’re interested in enzyme catalysis, microbial biosynthesis or fermentation scale-up.</p>
+ <a class="cardlink" href="/zhiyu-zhang-en.vcf?v={{ build }}" download="Zhiyu-Zhang.vcf"><svg><use href="#download"/></svg><span data-en="Save contact" data-zh="保存电子名片">Save contact</span></a><button type="button" class="cardlink share" hidden aria-haspopup="dialog"><svg><use href="#share"/></svg><span data-en="Share profile" data-zh="分享主页">Share profile</span></button><span role="status" class="share-status"></span></div>
+ <div class="email">
+ <a href="mailto:2795556454@qq.com">2795556454@qq.com</a>
+ <button id="copy-mail" aria-label="Copy email address"><svg><use href="#copy"/></svg></button>
+ <span role="status"></span>
+ </div>
+</div>
+<div class="bottom"><a href="#home" class="brand"><img loading="lazy" src="/mark.svg?v=7c5d57db23b2" alt="" width="32" height="32">Zhiyu Zhang</a><small>© 2026 Zhiyu Zhang</small><a href="#home" data-en="Back to top" data-zh="回到顶部">Back to top</a></div>
+</div>
+</footer>
+<a class="to-top" href="#home" hidden><svg aria-hidden="true"><use href="#go"/></svg><span class="for-reader" data-en="Back to top" data-zh="回到顶部">Back to top</span></a>
+<dialog id="share-pane" aria-labelledby="share-title">
+ <div class="share-heading"><h3 id="share-title" data-en="Share profile" data-zh="分享主页">Share profile</h3><button type="button" class="share-close" aria-label="Close"><svg><use href="#plus"/></svg></button></div>
+ <img data-src="/profile-en.jpg?v={{ build }}" width="1600" height="840" loading="lazy" alt="Zhiyu Zhang’s profile card with QR code" data-alt-zh="张志宇个人主页二维码名片" data-alt-en="Zhiyu Zhang’s profile card with QR code">
+ <div class="share-copy"><a class="permalink" href="https://realzzy1.github.io/en/">realzzy1.github.io/en/</a>
+ <button type="button" class="copy-url"><svg><use href="#copy"/></svg><span data-en="Copy link" data-zh="复制链接">Copy link</span></button></div>
+ <div class="share-actions"><a class="btn outline" href="/profile-en.jpg?v={{ build }}" download="Zhiyu-Zhang-EN.jpg"><svg><use href="#download"/></svg><span data-en="Save card" data-zh="保存名片">Save card</span></a><button type="button" class="btn dark send-card" hidden><svg><use href="#share"/></svg><span data-en="Share" data-zh="分享">Share</span></button></div>
+ <small class="copied" role="status" aria-live="polite"></small>
+</dialog>
+<dialog aria-labelledby="dialog-title" id="detail">
+ <div class="story">
+ <button class="close" type="button" aria-label="Close"><svg><use href="#plus"/></svg></button>
+ <div class="stage"></div><div class="story-copy"></div>
+ </div>
+</dialog>
+<dialog id="viewer" aria-labelledby="image-title" aria-describedby="image-note">
+ <div class="light-room">
+ <div class="viewer-top"><span class="count"></span><button class="magnify" type="button" aria-pressed="false" aria-label="Zoom in"><svg><use href="#zoom"/></svg></button><button class="dismiss" type="button" aria-label="Close"><svg><use href="#plus"/></svg></button></div>
+ <div class="mount"><img alt="" draggable="false"><span class="load-error" hidden></span></div>
+ <div class="film" role="group"></div>
+ <div class="caption"><button class="prev" type="button" aria-label="Previous image"><svg><use href="#go"/></svg></button><div aria-live="polite" aria-atomic="true"><h3 id="image-title"></h3><p id="image-note"></p></div><button class="forward" type="button" aria-label="Next image"><svg><use href="#go"/></svg></button></div>
+ </div>
+</dialog>
+<script src="/main.js?v={{ build }}"></script>
+<script src="/motion.js?v={{ build }}" defer></script>
+<script src="/protein.js?v={{ build }}" defer></script>
+</body>
+</html>
