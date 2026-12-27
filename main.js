@@ -203,7 +203,10 @@ function changeLanguage(next){
  const nearby=all('section,footer,.note-text,.topic,details,.record,.register li,.moment,.life-intro,p,summary,.data-view').filter(el=>{
   const r=el.getBoundingClientRect();return r.width&&r.top<=offset+80&&r.bottom>=offset+80;
  });
- const pin=header||nearby[nearby.length-1]||anchors.find(([el])=>el.getAttribute('aria-current'))?.[1]||one('#home');
+ const finding=location.hash==='#scale-up'?one('#scale-up'):all('.research-data').find(el=>'#'+el.id===location.hash);
+ const visible=finding?.getBoundingClientRect();
+ const active=visible&&visible.height>0&&visible.top>offset-65&&visible.top<innerHeight*.65?finding:null;
+ const pin=active||header||nearby[nearby.length-1]||anchors.find(([el])=>el.getAttribute('aria-current'))?.[1]||one('#home');
  const top=pin.getBoundingClientRect().top;
  const begin=scrollY<10;
  translate(next);
@@ -292,7 +295,10 @@ all('[data-evidence]').forEach(a=>a.onclick=e=>{
  focusFinding(data,smooth());
 });
 all('.copy-topic').forEach(b=>b.onclick=async()=>{
- const url=publicURL+'#'+slugs[b.dataset.topic],r=b.nextElementSibling;
+ const key=b.dataset.topic;
+ const anchor=location.hash;
+ const specific=anchor==='#data-'+key || (key==='scale' && anchor==='#scale-up');
+ const url=publicURL+(specific?anchor:'#'+slugs[key]),r=b.nextElementSibling;
  clearTimeout(b.timer);
  try{await navigator.clipboard.writeText(url);r.textContent=say('已复制','Copied')}
  catch{
